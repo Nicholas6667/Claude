@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Sube o baja?</title>
+<meta name="claude:search" content="Juego en español para aprender a invertir con empresas ficticias. Adivinas cuánto cuesta una acción, lees noticias y dices si el precio sube, baja o queda igual. Un ajolote rosa explica cada respuesta con palabras sencillas y voz. Simulador de bolsa para principiantes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--agua:#0f5c66;--hondo:#0a3a47;--papel:#fff3dc;--tinta:#0b2f38;--oro:#ffb02e;--sube:#5fc98b;--baja:#ff7a68;--igual:#8fdcd6}
+*{box-sizing:border-box;min-width:0}
+html{background:#0f5c66}body{margin:0;min-height:100vh;background:linear-gradient(#1b8a88,var(--agua) 45%,var(--hondo)) fixed;color:var(--papel);font:500 18px/1.45 "Baloo 2","Trebuchet MS",sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:18px max(16px,3vw) 40px}
+header{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.12;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:60ch}
+button{font-family:inherit;font-weight:700;font-size:19px;line-height:1.2;min-height:52px;padding:10px 22px;border:0;border-radius:18px;cursor:pointer;color:var(--tinta);background:var(--oro)}
+button:hover{filter:brightness(1.07)}button:active{transform:translateY(2px)}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#voz{background:var(--tinta);color:var(--papel);min-height:44px;font-size:16px;padding:6px 16px}
+#puntos{font-weight:700}
+#juego{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px;align-items:end;margin-top:14px}
+#axel{width:100%;max-width:400px;aspect-ratio:1;display:block;margin:auto}
+#hoja{background:var(--papel);color:var(--tinta);border-radius:28px;padding:clamp(18px,3vw,30px);align-self:center}
+#hoja .peq{font-size:16px;color:#4b5f60}
+#emp{display:grid;gap:12px;margin-top:14px}
+#emp button{color:#fff;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;text-shadow:0 1px 2px #0006}
+#emp small{display:block;font-weight:500;font-size:16px}
+#emp b{white-space:nowrap}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ops button{padding:12px 6px;display:grid;gap:4px;justify-items:center}
+.ops svg{width:38px;height:38px}
+.sube{background:var(--sube)}.baja{background:var(--baja)}.igual{background:var(--igual)}
+.ops button:disabled{cursor:default;filter:none;transform:none;opacity:.35}.ops button.bien{opacity:1;outline:5px solid var(--tinta)}
+.ops button.tuya:not(.bien){opacity:.7;outline:3px dashed var(--tinta)}
+.pistas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.pistas div{background:#f3e0b8;border-radius:16px;padding:10px 14px;font-size:16px;line-height:1.25}.pistas b{display:block;font-size:30px;line-height:1.15}
+#num{font-size:58px;font-weight:800;line-height:1;text-align:center;display:block}
+input[type=range]{width:100%;height:44px;accent-color:#c8432f;margin:6px 0 10px}
+#res{margin-top:16px}#res p{margin-bottom:14px}
+#res strong{font-size:24px;display:block;line-height:1.2}
+#graf{background:#082c37;border-radius:24px;padding:14px 18px 10px;margin-top:20px}
+#graf .fila{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+#graf b{font-size:30px;line-height:1.1}
+#linea{width:100%;height:190px;display:block}
+.lista{list-style:none;padding:0;margin:12px 0 18px;display:grid;gap:8px}
+.lista li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;font-size:16px;line-height:1.3;align-items:start}
+.lista svg{width:26px;height:26px}.lista b{white-space:nowrap}
+.acc{display:flex;flex-wrap:wrap;gap:10px}.sec{background:#d9ebe4}
+footer{margin-top:20px;font-size:15px;color:#cfe7e2}
+[hidden]{display:none!important}
+@media(max-width:680px){#juego{grid-template-columns:minmax(0,1fr);gap:0}#axel{max-width:210px;margin-bottom:-14px}#puntos{order:3;width:100%}.ops button{font-size:17px}}
+</style></head><body><main>
+<header><h1>¿Sube o baja?</h1><span id="puntos" aria-live="polite"></span><button id="voz" type="button" aria-pressed="true">Voz: sí</button></header>
+<div id="juego"><canvas id="axel" width="640" height="640" role="img" aria-label="Axel, un ajolote rosa que presenta el juego"></canvas><section id="hoja" aria-live="polite"><p>Cargando el juego…</p></section></div>
+<section id="graf" hidden><div class="fila"><span id="gn"></span><b id="gp"></b></div><svg id="linea" role="img" aria-label="Gráfica del precio"></svg></section>
+<footer>Las empresas, noticias y precios son inventados. En la vida real una acción a veces hace lo contrario de lo que parece lógico. Es para practicar, no es asesoría financiera.</footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),hoja=$('hoja'),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pesos=n=>'$'+(Math.round(n*10)/10).toLocaleString('es-MX',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const ico={sube:'M20 33V8M9 18 20 7l11 11',baja:'M20 7v25M9 22l11 11 11-11',igual:'M7 15h26M7 26h26',bien:'M8 21l8 8 16-18',mal:'M10 10l20 20M30 10 10 30'},svg=(k,c='#0b2f38')=>`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${ico[k]}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const NOM={sube:'Sube',igual:'Casi igual',baja:'Baja'};
+let VOZ={},D=[],E={v:'inicio'},voz=true,mejor={},animo=0;
+try{mejor=JSON.parse(localStorage.getItem('sob-mejor'))||{};voz=localStorage.getItem('sob-voz')!=='no'}catch(e){}
+const guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const au=new Audio();let habla=false;au.onplaying=()=>habla=true;au.onended=au.onpause=()=>habla=false;
+const di=n=>{au.pause();if(!voz||!VOZ[n])return;au.src='data:audio/mpeg;base64,'+VOZ[n];au.play().catch(()=>{})};
+const emp=()=>D.find(e=>e.id===E.id);
+const barajar=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const enfoca=()=>{const h=hoja.querySelector('h2');if(h){h.tabIndex=-1;h.style.outline='none';h.focus({preventScroll:true})}};
+
+function pinta(){
+ const e=emp();$('puntos').textContent=e&&E.tot?`Aciertos: ${E.ok} de ${E.tot}`:'';$('voz').textContent='Voz: '+(voz?'sí':'no');$('voz').setAttribute('aria-pressed',voz);
+ $('graf').hidden=!e||E.v==='inicio'||E.v==='precio'&&!E.hecho;
+ if(E.v==='inicio'){animo=0;hoja.innerHTML=`<h2>Escoge una empresa ficticia</h2><p>Primero adivinas cuánto cuesta su acción. Luego te doy 6 noticias y me dices si el precio sube, baja o queda casi igual.</p><div id="emp">${D.map(x=>`<button type="button" data-e="${x.id}" style="background:${x.color}"><span>${esc(x.nombre)}<small>${esc(x.giro)}</small></span><b>${mejor[x.id]!=null?'Récord '+mejor[x.id]+'/7':'Jugar'}</b></button>`).join('')}</div>`}
+ if(E.v==='precio'){const pct=E.hecho&&Math.abs(E.va-e.precio)/e.precio;
+  hoja.innerHTML=`<h2>¿Cuánto cuesta una acción de ${esc(e.nombre)}?</h2><p class="peq">${esc(e.giro)}</p><div class="pistas"><div>Gana al año por acción<b>${pesos(e.gana)}</b></div><div>Las parecidas cuestan<b>${e.veces} veces</b>lo que ganan</div></div><output id="num" for="adivina">${pesos(E.va)}</output><label class="peq" for="adivina">Mueve la barra hasta tu precio</label><input id="adivina" type="range" min="${e.min}" max="${e.max}" step="${e.max>150?5:1}" value="${E.va}" ${E.hecho?'disabled':''}>`+
+  (E.hecho?`<div id="res"><strong>${pct<=.03?'¡Exacto!':pct<=.15?'¡Muy cerca!':'No tan cerca, pero así se aprende'}</strong><p>${esc(e.resp)}</p><button type="button" data-a="seguir">Ver la primera noticia</button></div>`:`<button type="button" data-a="precio">Este es mi precio</button>`)}
+ if(E.v==='noticia'){const n=e.noticias[E.ord[E.i]];
+  hoja.innerHTML=`<p class="peq">Noticia ${E.i+1} de 6 · ${esc(e.nombre)}</p><h2>${esc(n.t)}</h2><div class="ops">${['sube','igual','baja'].map(k=>`<button type="button" class="${k}${E.hecho?(k===n.r?' bien':'')+(k===E.resp?' tuya':''):''}" data-r="${k}" ${E.hecho?'disabled':''}>${svg(k)}${NOM[k]}</button>`).join('')}</div>`+
+  (E.hecho?`<div id="res"><strong>${E.resp===n.r?'¡Correcto!':'Esta vez no: '+(n.r==='igual'?'queda casi igual':n.r)+'.'} De ${pesos(E.pr.at(-2))} a ${pesos(E.pr.at(-1))}</strong><p>${esc(n.e)}</p><button type="button" data-a="seguir">${E.i<5?'Siguiente noticia':'Ver cómo me fue'}</button></div>`:'')}
+ if(E.v==='fin'){const t=E.ok;hoja.innerHTML=`<h2>${t} de 7. ${t>=6?'¡Leíste muy bien las noticias!':t>=4?'¡Vas muy bien!':'Buen comienzo, repásalas y vuelve a intentar'}</h2><p>${esc(e.nombre)} empezó en ${pesos(e.precio)} y terminó en ${pesos(E.pr.at(-1))}. Repasa tus respuestas:</p><ul class="lista"><li>${svg(E.hist[0]?'bien':'mal',E.hist[0]?'#1d7a4a':'#b8321f')}<span>Adivinar el precio</span><b>${pesos(e.precio)}</b></li>${E.ord.map((j,i)=>{const n=e.noticias[j],b=E.hist[i+1];return`<li>${svg(b?'bien':'mal',b?'#1d7a4a':'#b8321f')}<span>${esc(n.t)}</span><b>${NOM[n.r]}</b></li>`}).join('')}</ul><div class="acc"><button type="button" data-a="inicio">Otra empresa</button><button type="button" class="sec" data-a="otra">Repetir esta</button></div>`}
+ if(!$('graf').hidden){$('gn').textContent='Precio de '+e.nombre;$('gp').textContent=pesos(E.pr.at(-1));dibuja()}
+}
+function dibuja(){const s=$('linea'),W=s.clientWidth,H=190;if(!W||!E.pr)return;const p=E.pr,mn=Math.min(...p)*.94,mx=Math.max(...p)*1.06,X=i=>48+(W-96)*i/6,Y=v=>H-34-(H-70)*(v-mn)/(mx-mn||1);
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=`<path d="M20 ${H-24}H${W-20}" stroke="#2b6b73" stroke-width="2"/>`+p.slice(1).map((v,i)=>`<path d="M${X(i)} ${Y(p[i])}L${X(i+1)} ${Y(v)}" stroke="${Math.abs(v/p[i]-1)<.01?'#8fdcd6':v>p[i]?'#5fc98b':'#ff7a68'}" stroke-width="7" stroke-linecap="round"/>`).join('')+p.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="7" fill="#fff3dc"/><text x="${X(i)}" y="${Y(v)-15}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff3dc">$${Math.round(v)}</text>`).join('')+[...Array(7).keys()].map(i=>`<text x="${X(i)}" y="${H-5}" text-anchor="middle" font-size="14" fill="#a9cfca">${i?'N'+i:'Inicio'}</text>`).join('')}
+const ro=new ResizeObserver(()=>{if(!$('graf').hidden)dibuja()});ro.observe($('linea'));
+
+function empieza(id){const e=D.find(x=>x.id===id);E={v:'precio',id,ok:0,tot:0,i:0,hist:[],pr:[e.precio],va:Math.round((e.min+(e.max-e.min)*.12)/5)*5,ord:barajar(6),hecho:false};animo=0;pinta();enfoca();di(id+'-intro');scrollTo(0,0)}
+function marca(b){E.tot++;if(b)E.ok++;E.hist.push(b);E.hecho=true;animo=b?1:-1}
+hoja.addEventListener('input',ev=>{if(ev.target.id==='adivina'){E.va=+ev.target.value;$('num').textContent=pesos(E.va)}});
+hoja.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const e=emp(),d=b.dataset;
+ if(d.e)return empieza(d.e);
+ if(d.r&&!E.hecho){const j=E.ord[E.i],n=e.noticias[j];E.resp=d.r;E.pr.push(Math.round(E.pr.at(-1)*(1+n.p/100)*100)/100);marca(d.r===n.r);pinta();di(`${e.id}-${j}e`)}
+ if(d.a==='precio'&&!E.hecho){marca(Math.abs(E.va-e.precio)/e.precio<=.15);pinta();di(e.id+'-resp')}
+ else if(d.a==='seguir'){animo=0;if(E.v==='precio')E.v='noticia';else if(E.i<5)E.i++;else{E.v='fin';animo=E.ok>=4?1:0;if(!(mejor[e.id]>=E.ok)){mejor[e.id]=E.ok;guarda('sob-mejor',JSON.stringify(mejor))}}
+  E.hecho=E.v==='fin';pinta();enfoca();if(E.v==='noticia')di(`${e.id}-${E.ord[E.i]}n`);else au.pause()}
+ else if(d.a==='inicio'){au.pause();E={v:'inicio'};pinta();enfoca()}
+ else if(d.a==='otra')empieza(E.id);
+ const r=$('res');if(r)r.scrollIntoView({block:'nearest',behavior:quieto?'auto':'smooth'})});
+$('voz').onclick=()=>{voz=!voz;guarda('sob-voz',voz?'si':'no');if(!voz)au.pause();$('voz').textContent='Voz: '+(voz?'sí':'no');$('voz').setAttribute('aria-pressed',voz)};
+
+// Axel
+const g=$('axel').getContext('2d'),L=(p,c,w)=>{g.beginPath();p.forEach((a,i)=>i?g.lineTo(...a):g.moveTo(...a));g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.stroke()},O=(x,y,a,b,c)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=c;g.fill()};
+let ale=0;
+function axel(ms){const t=quieto?1:ms/1000;ale+=(animo-ale)*.12;const m=habla&&!quieto?Math.abs(Math.sin(t*11)*Math.sin(t*4.3+1)):0,sal=ale>.3?Math.abs(Math.sin(t*6))*22*ale:0;
+ g.clearRect(0,0,640,640);g.save();g.translate(320,268+7*Math.sin(t*2)-sal);g.scale(1.02,1.02);
+ g.save();g.translate(-60,250);g.rotate(.15*Math.sin(t*2.2));g.beginPath();g.moveTo(30,-50);g.bezierCurveTo(-90,-60,-190,-20,-215,60);g.bezierCurveTo(-130,60,-60,60,40,40);g.fillStyle='#f2738b';g.fill();g.restore();
+ O(-62,318,40,24,'#f2738b');O(62,318,40,24,'#f2738b');O(0,205,105,122,'#ff8fa3');O(0,225,68,88,'#ffd0d6');
+ for(const d of[-1,1]){g.save();g.translate(d*82,150);g.rotate(-d*(.45+.1*Math.sin(t*2.5)+Math.max(0,ale)*1.9));L([[0,0],[0,92]],'#ff8fa3',38);for(const k of[-1,0,1])O(k*14,112+(k?-4:4),10,10,'#ffb3c0');g.restore()}
+ for(const d of[-1,1])for(let i=0;i<3;i++){g.save();g.translate(d*158,-70+i*52);g.rotate(d*(-.62+i*.45+.09*Math.sin(t*2.4+i*.8)-Math.min(0,ale)*.35));L([[0,0],[d*105,0]],'#e4536f',20);for(let k=1;k<6;k++){L([[d*k*20,0],[d*(k*20+12),-30+k*2]],'#ff5f7d',9);L([[d*k*20,0],[d*(k*20+12),30-k*2]],'#ff5f7d',9)}g.restore()}
+ O(0,-15,192,138,'#ff8fa3');g.globalAlpha=.5;O(-122,34,34,20,'#ff5f7d');O(122,34,34,20,'#ff5f7d');g.globalAlpha=1;for(const[a,b]of[[-40,-118],[8,-128],[50,-112]])O(a,b,7,7,'#f2738b');
+ const bl=t%3.7<.13&&!quieto?.12:1;for(const d of[-1,1]){g.save();g.translate(d*96,-32);g.scale(1,bl);O(0,0,27,27,'#0b2f38');O(14,-9,9,9,'#fff');O(-4,9,4,4,'#fff');g.restore();if(ale<-.2)L([[d*122,-78],[d*78,-94]],'#e4536f',8)}
+ const ab=Math.max(m,ale>.4?.7:0);g.beginPath();if(ab>.12){g.moveTo(-46,26);g.quadraticCurveTo(0,38,46,26);g.quadraticCurveTo(38,34+ab*72,0,36+ab*72);g.quadraticCurveTo(-38,34+ab*72,-46,26);g.fillStyle='#7a1f36';g.fill();g.save();g.clip();O(0,40+ab*66,28,20,'#ff7d92');g.restore()}else{g.moveTo(-52,30);g.quadraticCurveTo(0,30+(ale<-.2?-14:26),52,30);g.strokeStyle='#7a1f36';g.lineWidth=8;g.lineCap='round';g.stroke()}
+ g.restore();requestAnimationFrame(axel)}
+requestAnimationFrame(axel);
+
+const arranca=async d=>{try{D=await(await fetch('datos.json')).json();if(d&&d.E&&(d.E.v==='inicio'||D.some(x=>x.id===d.E.id)))E=d.E;pinta();fetch('voces.json').then(r=>r.json()).then(a=>{for(const x of a)VOZ[x.n]=x.mp3}).catch(()=>{})}catch(e){hoja.innerHTML='<h2>No cargó el juego</h2><p>Revisa tu conexión y vuelve a abrir la página.</p>'}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({E}));hot?.ready?hot.ready(arranca):arranca(hot?.data);
+}
+</script></body></html>

@@ -24,14 +24,16 @@ def music(n):
     return b
 tl=[]
 for V in VIDEOS:
-    t=.5; parts=[]; esc=[]
+    t=.5; parts=[]; esc=[]; tics=[]
     for name,lines in V["escenas"]:
         s0=t; L=[]
         if name=="titulo": t+=.4
         else: t+=.35
         for l in lines:
+            l,pausa=l if isinstance(l,tuple) else (l,0)
             show=re.sub(r"\{(.*?)\|.*?\}",r"\1",l); sp=re.sub(r"\{.*?\|(.*?)\}",r"\1",l)
-            a=say(sp); d=len(a)/SR; parts.append((t,a)); L.append(dict(t=t-s0,d=d,txt=show)); t+=d+.38
+            a=say(sp); d=len(a)/SR; parts.append((t,a)); L.append(dict(t=t-s0,d=d,p=pausa,txt=show)); t+=d+.38+pausa
+            for k in range(pausa): tics.append(t-.3-pausa+k)
         t+=1.8 if name=="fin" else .3
         esc.append(dict(n=name,s=s0,e=t,L=L))
     n=int(t*SR); vo=np.zeros(n)
@@ -42,6 +44,7 @@ for V in VIDEOS:
     vo*=.85/np.abs(vo).max(); m=music(n); m*=.11/np.abs(m).max()*1.0
     fade=np.minimum(1,(n-np.arange(n))/(1.5*SR)); mix=vo+m*fade
     for e in esc: add(mix,bubble(),e["s"],.10); add(mix,bubble(520),e["s"]+.12,.08)
+    for s in tics: add(mix,note(784,.4),s,.12)
     with wave.open(f"{out}/{V['id']}.wav","wb") as w:
         w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(mix,-1,1)*32000).astype("<i2").tobytes())
     tl.append(dict(id=V["id"],titulo=V["titulo"],dur=t,frames=nf,env=[round(float(x),2) for x in env],escenas=esc)); print(V["id"],round(t,1))

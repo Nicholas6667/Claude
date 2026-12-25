@@ -4,6 +4,8 @@ Videos en español (1080p, con voz y subtítulos), presentados por Axel el ajolo
 
 - `serie-1-como-funciona/`: qué es GBM, abrir cuenta, primera compra y riesgos (4 videos).
 - `serie-2-como-decidir/`: analizar una empresa, P/U, gráficas, noticias y decidir (5 videos). Las empresas y cifras son inventadas.
+- `serie-3-explicado-facil/`: lo mismo con palabras sencillas, casos reales y pausas para responder (5 videos).
+- `juego/`: «¿Sube o baja?», para practicar con empresas ficticias. Sirve la carpeta con `python3 -m http.server` y abre la página.
 
 Contenido educativo independiente, sin relación con GBM. No es asesoría financiera. Voz generada por computadora.
 
@@ -23,6 +25,13 @@ Contenido educativo independiente, sin relación con GBM. No es asesoría financ
 - [Day trading for a living?](https://repositorio.fgv.br/items/e87d04fc-4b4c-4a56-ab5a-1c84c1afde1b) (97% perdió dinero), Chague, De-Losso y Giovannetti
 - [SPIVA Latinoamérica, mitad de 2026](https://www.spglobal.com/spdji/en/documents/spiva/spiva-latin-america-mid-year-2026.pdf), S&P
 
+### Serie 3: casos reales
+
+- Alsea, 18 de marzo de 2020, cerca de –23%: [Merca2.0](https://www.merca20.com/?p=545244), Forbes México
+- Volaris, 19 de diciembre de 2025, cerca de +14%: [Infobae](https://www.infobae.com/mexico/2025/12/20/incrementan-acciones-de-volaris-tras-acuerdo-con-viva-aerobus/); precio de marzo de 2026: [Expansión](https://expansion.mx/empresas/2026/03/27/volaris-y-viva-crean-gigante-aereo)
+- Nvidia, 28 de agosto de 2024, más de –6% tras el cierre: [Fortune](https://fortune.com/2024/08/28/nvidia-earnings-q2-record-ai-optimism-growth-blackwell-change/)
+- Netflix, 20 de abril de 2022, –35%: [CNBC](https://www.cnbc.com/amp/2022/04/20/netflix-plunges-trading-subscriber-loss.html)
+
 ## Volver a generarlos
 
 Los guiones están en `fuente/guion.py` y `fuente/guion2.py`. Se necesita ffmpeg, Node con Playwright y `pip install piper-tts numpy`.
@@ -35,3 +44,5 @@ Voz: [es_MX-claude-high](https://github.com/k2-fsa/sherpa-onnx/releases/download
 Para la serie 2, agrega `guion2` al final del comando de audio, usa otra carpeta de salida y genera los videos 0 a 4.
 
 Tipografía: Bricolage Grotesque (licencia OFL).
+
+La serie 3 usa `guion3`. La voz del juego se genera con `python3 voz_juego.py RUTA/es_MX-claude-high.onnx`.

@@ -1,0 +1,32 @@
+[
+{"id":"concha","nombre":"Panadería La Concha","giro":"Vende pan dulce en 200 tiendas","color":"#e58a2e","gana":6,"veces":15,"precio":90,"min":10,"max":200,
+ "intro":"La Concha gana 6 pesos al año por cada acción. Las panaderías parecidas cuestan unas 15 veces lo que ganan. ¿Cuánto crees que cuesta una acción?",
+ "resp":"Es 6 por 15: 90 pesos. Así se calcula un precio razonable, comparando con empresas parecidas.",
+ "noticias":[
+ {"t":"El trigo sube 40% de precio. La harina le va a costar mucho más.","r":"baja","p":-7,"e":"Hacer pan le cuesta más. Si vende igual pero gasta más, le queda menos ganancia."},
+ {"t":"Firma un contrato para vender su pan en 500 tiendas nuevas.","r":"sube","p":8,"e":"Más tiendas, más pan vendido. La gente cree que va a ganar más, y quiere comprar."},
+ {"t":"El director de la empresa sale en la portada de una revista.","r":"igual","p":0.3,"e":"Se ve bonito, pero no vende más pan por eso. Es puro ruido."},
+ {"t":"Ganó 12 millones, ¡su récord! Pero todos esperaban 15.","r":"baja","p":-6,"e":"Es como sacar 9 cuando esperaban 10. Es bueno, pero menos de lo que la gente ya daba por hecho."},
+ {"t":"Encuentran un problema de higiene. Cierran su fábrica principal un mes.","r":"baja","p":-14,"e":"Un mes sin fábrica es un mes casi sin ventas. Y además, los clientes desconfían."},
+ {"t":"Todos esperaban que vendiera menos por las lluvias, pero vendió lo mismo de siempre.","r":"sube","p":5,"e":"No creció, pero le fue mejor de lo que esperaban. Eso también cuenta como sorpresa buena."}]},
+{"id":"colibri","nombre":"Aerolínea Colibrí","giro":"Vuelos baratos a la playa","color":"#1f8fb3","gana":4,"veces":10,"precio":40,"min":5,"max":120,
+ "intro":"Colibrí gana 4 pesos al año por cada acción. Las aerolíneas parecidas cuestan unas 10 veces lo que ganan. ¿Cuánto crees que cuesta una acción?",
+ "resp":"Es 4 por 10: 40 pesos. Muchas aerolíneas cuestan pocas veces lo que ganan, porque su negocio es riesgoso.",
+ "noticias":[
+ {"t":"El combustible para aviones baja 25% de precio.","r":"sube","p":7,"e":"El combustible es de lo que más gasta un avión. Si baja, a la empresa le queda más dinero."},
+ {"t":"Un huracán cierra los aeropuertos de playa una semana, en plenas vacaciones.","r":"baja","p":-6,"e":"Pierde sus mejores días de venta. Baja, pero no tanto, porque solo es una semana."},
+ {"t":"Una aerolínea gigante quiere comprarla, y ofrece pagar 20% más de lo que cuesta hoy.","r":"sube","p":17,"e":"Si alguien va a pagar más por tus acciones, su precio sube casi hasta esa oferta."},
+ {"t":"Estrena uniformes nuevos para sus sobrecargos.","r":"igual","p":-0.2,"e":"Nadie compra más boletos por el uniforme. Es ruido."},
+ {"t":"Pide prestado muchísimo dinero para comprar 40 aviones, justo cuando suben los intereses.","r":"baja","p":-8,"e":"Crecer suena bien, pero va a pagar intereses muy altos. A la gente le preocupa tanta deuda."},
+ {"t":"Hoy abre su ruta a Canadá. Lo venía anunciando desde hace un año.","r":"igual","p":0.4,"e":"Es buena noticia, pero todos ya la sabían. El precio ya había subido antes."}]},
+{"id":"nopal","nombre":"Juegos Nopal","giro":"Hace videojuegos para celular","color":"#3f9a4d","gana":5,"veces":30,"precio":150,"min":20,"max":300,
+ "intro":"Juegos Nopal gana 5 pesos al año por cada acción. Las empresas de juegos parecidas cuestan unas 30 veces lo que ganan, porque crecen rápido. ¿Cuánto crees que cuesta una acción?",
+ "resp":"Es 5 por 30: 150 pesos. La gente paga más porque cree que va a crecer mucho. Si no crece, el precio cae fuerte.",
+ "noticias":[
+ {"t":"Su juego nuevo vendió el triple de lo que se esperaba.","r":"sube","p":15,"e":"Ganó más, y además fue sorpresa. Es la combinación que más hace subir una acción."},
+ {"t":"Retrasa un año el estreno de su juego más importante.","r":"baja","p":-12,"e":"Ese dinero va a llegar un año después. Y la gente se pregunta si hay problemas."},
+ {"t":"En un grupo de chat dicen: compra ya, va a subir 10 veces.","r":"igual","p":0.5,"e":"La empresa no cambió en nada. Es un rumor. Y ojo: así empiezan muchos fraudes."},
+ {"t":"Le roban los datos a millones de jugadores.","r":"baja","p":-9,"e":"Puede haber multas y jugadores que se van. Las dos cosas le quitan dinero."},
+ {"t":"Vendió más que el año pasado, pero avisa que el próximo año va a vender menos.","r":"baja","p":-10,"e":"La gente mira hacia adelante. Lo que viene pesa más que lo que ya pasó."},
+ {"t":"Una marca de celulares va a incluir su juego en todos sus teléfonos nuevos.","r":"sube","p":10,"e":"Millones de jugadores nuevos sin gastar en anuncios. Se espera que gane más."}]}
+]
