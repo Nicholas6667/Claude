@@ -1,0 +1,147 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:B;src:url(Bricolage.ttf);font-weight:200 800}body{margin:0}</style><canvas id=c width=1920 height=1080></canvas>
+<script>
+const g=c.getContext('2d'),P={ink:'#0b2f38',cream:'#fff3dc',gold:'#ffb02e',pink:'#ff8fa3',rose:'#e4536f',green:'#5fc98b',sky:'#8fdcd6',red:'#ff6b57',dim:'#c9e6e0'};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,x)=>a+(b-a)*x;
+const pop=(t,s,d=.5)=>{let x=cl((t-s)/d);if(x<=0)return 0;return 1+2.2*(x-1)**3+1.2*(x-1)**2};
+let T=0,V,ESC,q; // T: tiempo dentro de la escena
+const at=(i,w)=>{const l=ESC.L[i];if(!w)return l.t;const k=l.txt.indexOf(w);if(k<0)throw Error('sin cue: '+w);return l.t+l.d*k/l.txt.length};
+const S=(s,d)=>io((T-s)/(d||.6));
+function rr(x,y,w,h,r,f,st,lw){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw||6;g.stroke()}}
+function circ(x,y,r,f,st,lw){g.beginPath();g.arc(x,y,Math.max(0,r),0,7);if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw||6;g.stroke()}}
+function tx(s,x,y,z,f=P.cream,al='center',w=700){g.font=`${w} ${z}px B`;g.fillStyle=f;g.textAlign=al;g.textBaseline='middle';g.fillText(s,x,y)}
+function line(p,f,w){g.beginPath();p.forEach((a,i)=>i?g.lineTo(...a):g.moveTo(...a));g.strokeStyle=f;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke()}
+function A(x,y,s,fn){if(s<=0)return;g.save();g.translate(x,y);g.scale(s,s);fn();g.restore()} // elemento centrado con escala
+const P_=(s,x,y,fn)=>A(x,y,pop(T,s),fn);
+const coin=(x,y,r)=>{circ(x,y,r,'#e08f12');circ(x,y-r*.08,r*.94,P.gold);tx('$',x,y-r*.03,r*1.2,'#8a5200','center',800)};
+const check=(x,y,z,f=P.green)=>{circ(x,y,z,f);line([[x-z*.45,y],[x-z*.1,y+z*.35],[x+z*.48,y-z*.35]],P.ink,z*.22)};
+const cross=(x,y,z)=>{circ(x,y,z,P.red);line([[x-z*.35,y-z*.35],[x+z*.35,y+z*.35]],P.cream,z*.22);line([[x+z*.35,y-z*.35],[x-z*.35,y+z*.35]],P.cream,z*.22)};
+function building(x,y,z,f){rr(x-z*.4,y-z*.5,z*.8,z,z*.06,f);for(let i=0;i<3;i++)for(let j=0;j<3;j++)rr(x-z*.28+i*z*.21,y-z*.38+j*z*.24,z*.14,z*.14,3,P.cream);rr(x-z*.1,y+z*.32,z*.2,z*.18,2,P.ink)}
+function phone(x,y,w,h,fn){rr(x-w/2,y-h/2,w,h,44,P.ink);rr(x-w/2+14,y-h/2+14,w-28,h-28,32,P.cream);rr(x-46,y-h/2+24,92,16,8,P.ink);g.save();g.beginPath();g.roundRect(x-w/2+14,y-h/2+14,w-28,h-28,32);g.clip();fn&&fn();g.restore();rr(x-46,y-h/2+24,92,16,8,P.ink)}
+function basket(x,y,z){g.beginPath();g.arc(x,y-z*.05,z*.55,Math.PI,0);g.strokeStyle='#a5621b';g.lineWidth=z*.08;g.stroke();g.beginPath();g.moveTo(x-z*.7,y);g.lineTo(x+z*.7,y);g.lineTo(x+z*.5,y+z*.6);g.lineTo(x-z*.5,y+z*.6);g.closePath();g.fillStyle='#d68a3a';g.fill();for(let i=-2;i<3;i++)line([[x+i*z*.24,y+z*.08],[x+i*z*.19,y+z*.52]],'#a5621b',z*.04);rr(x-z*.76,y-z*.07,z*1.52,z*.16,z*.08,'#a5621b')}
+
+function bg(t){const G=g.createLinearGradient(0,0,0,1080);G.addColorStop(0,'#1b8a88');G.addColorStop(.55,'#0f5c66');G.addColorStop(1,'#0a3a47');g.fillStyle=G;g.fillRect(0,0,1920,1080);
+ g.save();g.globalAlpha=.07;g.fillStyle='#fff';for(let i=0;i<6;i++){const x=i*370-80+60*Math.sin(t*.25+i);g.beginPath();g.moveTo(x,0);g.lineTo(x+130,0);g.lineTo(x-150,1080);g.lineTo(x-430,1080);g.fill()}g.restore();
+ // superficie y trajinera
+ g.fillStyle='#2ea39d';g.beginPath();g.moveTo(0,0);for(let x=0;x<=1920;x+=40)g.lineTo(x,34+9*Math.sin(x*.012+t*1.3));g.lineTo(1920,0);g.fill();
+ const bx=((t*22+300)%2500)-300;g.fillStyle='#7d3f1d';g.beginPath();g.moveTo(bx,0);g.lineTo(bx+330,0);g.quadraticCurveTo(bx+290,58,bx+240,58);g.lineTo(bx+90,58);g.quadraticCurveTo(bx+40,58,bx,0);g.fill();
+ // plantas
+ for(let i=0;i<26;i++){const x=i*78+(i*37%40),h=90+(i*53%130);g.strokeStyle=i%2?'#0d5a50':'#127060';g.lineWidth=16;g.lineCap='round';g.beginPath();g.moveTo(x,1090);g.quadraticCurveTo(x+14*Math.sin(t+i),1090-h*.6,x+30*Math.sin(t*.8+i),1090-h);g.stroke()}
+ for(let i=0;i<22;i++){const sp=30+(i*17%40),y=1100-((t*sp+i*131)%1180),x=(i*197)%1920+14*Math.sin(t*1.5+i);g.globalAlpha=.28;circ(x,y,4+(i*7%11),null,'#d8fffa',3);g.globalAlpha=1}}
+
+function axel(x,y,s,t,env,o={}){const look=o.look||0,point=o.point||0,sad=o.sad||0;const bob=8*Math.sin(t*2);
+ g.save();g.translate(x,y+bob);g.scale(s,s);g.rotate(.02*Math.sin(t*1.4));
+ // cola
+ g.save();g.translate(-60,250);g.rotate(.15*Math.sin(t*2.2));g.beginPath();g.moveTo(30,-50);g.bezierCurveTo(-90,-60,-190,-20,-215,60);g.bezierCurveTo(-130,60,-60,60,40,40);g.fillStyle='#f2738b';g.fill();g.restore();
+ // cuerpo, patas
+ for(const d of[-1,1]){g.beginPath();g.ellipse(d*62,318,40,24,0,0,7);g.fillStyle='#f2738b';g.fill()}
+ g.beginPath();g.ellipse(0,205,105,122,0,0,7);g.fillStyle=P.pink;g.fill();g.beginPath();g.ellipse(0,225,68,88,0,0,7);g.fillStyle='#ffd0d6';g.fill();
+ // brazos
+ const arm=(d,a)=>{g.save();g.translate(d*82,150);g.rotate(a);line([[0,0],[0,92]],P.pink,38);for(const k of[-1,0,1])circ(k*14,112+(k?-4:4),10,'#ffb3c0');g.restore()};
+ arm(-1,.45+.12*Math.sin(t*2.6)+env*.2);arm(1,lerp(-.45-.12*Math.sin(t*2.3)-env*.25,-1.85+.1*Math.sin(t*4),point));
+ // branquias
+ for(const d of[-1,1])for(let i=0;i<3;i++){g.save();g.translate(d*158,-70+i*52);g.rotate(d*(-.62+i*.45+.09*Math.sin(t*2.4+i*.8)));
+  line([[0,0],[d*105,0]],P.rose,20);for(let k=1;k<6;k++){line([[d*k*20,0],[d*(k*20+12),-30+k*2]],'#ff5f7d',9);line([[d*k*20,0],[d*(k*20+12),30-k*2]],'#ff5f7d',9)}g.restore()}
+ // cabeza
+ g.beginPath();g.ellipse(0,-15,192,138,0,0,7);g.fillStyle=P.pink;g.fill();
+ g.globalAlpha=.5;for(const d of[-1,1]){g.beginPath();g.ellipse(d*122,34,34,20,0,0,7);g.fillStyle='#ff5f7d';g.fill()}g.globalAlpha=1;
+ for(const[a,b]of[[-40,-118],[8,-128],[50,-112]])circ(a,b,7,'#f2738b');
+ const bl=(t%3.7)<.13?.12:1;for(const d of[-1,1]){g.save();g.translate(d*96,-32);g.scale(1,bl);circ(0,0,27,P.ink);circ(8+look*6,-9,9,'#fff');circ(-8+look*4,9,4,'#fff');g.restore();
+  if(sad>.01){g.globalAlpha=sad;line([[d*122,-78],[d*78,-94]],P.rose,8);g.globalAlpha=1}}
+ const m=env; if(m>.12){g.beginPath();g.moveTo(-46,26);g.quadraticCurveTo(0,38,46,26);g.quadraticCurveTo(38,34+m*72,0,36+m*72);g.quadraticCurveTo(-38,34+m*72,-46,26);g.fillStyle='#7a1f36';g.fill();g.save();g.clip();g.beginPath();g.ellipse(0,40+m*66,28,20,0,0,7);g.fillStyle='#ff7d92';g.fill();g.restore()}
+ else{g.beginPath();const k=lerp(26,-14,sad);g.moveTo(-52,28);g.quadraticCurveTo(0,28+k,52,28);g.strokeStyle='#7a1f36';g.lineWidth=8;g.lineCap='round';g.stroke()}
+ g.restore()}
+
+const H=(s,a=0)=>P_(a,1290,165,()=>tx(s,0,0,72,P.cream,'center',800));
+const D={
+ titulo(){const n=VID+1;P_(.15,1260,330,()=>{rr(-150,-42,300,84,42,P.gold);tx(`Video ${n} de 4`,0,3,42,P.ink,'center',800)});
+  const w=V.titulo.split(' '),L=[];let l='';for(const a of w){if((l+' '+a).trim().length>13){L.push(l);l=a}else l=(l+' '+a).trim()}L.push(l);
+  L.forEach((s,i)=>P_(.3+i*.15,1260,500+i*150,()=>tx(s,0,0,150,P.cream,'center',800)))},
+ broker(){H('Tú → GBM → la bolsa');
+  P_(at(0),900,440,()=>{phone(0,0,190,320,()=>{for(let i=0;i<3;i++)rr(-62,-80+i*62,124,42,12,P.sky)});tx('Tú',0,205,46)});
+  P_(at(0,'casa de bolsa'),1290,440,()=>{rr(-125,-125,250,250,50,P.gold);tx('GBM',0,-12,88,P.ink,'center',800);tx('casa de bolsa',0,55,32,P.ink);tx('Intermediario',0,205,46)});
+  P_(at(0,'mercado'),1680,440,()=>{g.beginPath();g.moveTo(-130,-70);g.lineTo(0,-150);g.lineTo(130,-70);g.fillStyle=P.cream;g.fill();for(let i=0;i<4;i++)rr(-108+i*62,-55,30,140,4,P.cream);rr(-130,95,260,34,6,P.cream);tx('Bolsa',0,205,46)});
+  const a=at(1),b=at(1,'lo que compraste');for(const[x0,x1]of[[1015,1145],[1435,1530]]){const k=S(a+.2);if(k)line([[x0,390],[lerp(x0,x1,k),390]],P.sky,8);const j=S(b);if(j)line([[x1,490],[lerp(x1,x0,j),490]],P.green,8)}
+  if(T>a&&T<b)coin(lerp(1000,1600,io((T-a)/(b-a))),390,38);
+  if(T>b&&T<at(2)){const x=lerp(1600,1000,io((T-b)/(at(2)-b-.3)));rr(x-32,452,64,76,8,P.cream);line([[x-16,478],[x+16,478]],P.ink,6);line([[x-16,500],[x+8,500]],P.ink,6)}
+  P_(at(2),1070,770,()=>{rr(-270,-52,540,104,30,P.ink);check(-210,0,30);tx('La supervisa la CNBV',35,2,38)});
+  P_(at(2,'eso no'),1590,770,()=>{rr(-220,-52,440,104,30,P.red);tx('Sí puedes perder',0,2,44,P.cream,'center',800)})},
+ activos(){H('¿Qué puedes comprar?');const card=(i,x,n,s,fn)=>P_(at(i,n[1]||''),x,500,()=>{rr(-165,-240,330,480,40,P.cream);fn();tx(n[0],0,110,54,P.ink,'center',800);s.forEach((z,k)=>tx(z,0,162+k*36,29,P.ink,'center',500))});
+  card(0,925,['Acción','Una acción'],['pedacito de','una empresa'],()=>{building(0,-90,190,P.rose);const u=S(at(0,'Si la'),1.5);if(u)line([[-120,20],[-60,0],[0,10],[lerp(0,120,u),lerp(10,-190,u)]],P.green,12)});
+  card(1,1290,['ETF','Un ETF'],['canasta de','muchas acciones'],()=>{const f=[P.rose,P.green,'#3aa6b9',P.gold,'#8d6bd1'];f.forEach((k,i)=>{const s=io((T-at(1,'canasta')-i*.22)/.5);if(s)building(-88+i*44,lerp(-330,-100-(i%2)*32,s),74,k)});basket(0,-55,125)});
+  card(2,1655,['Deuda','la deuda'],['préstamo que','tú haces'],()=>{rr(-95,-190,190,220,14,'#fff','#d9c69c',5);tx('CETES',0,-150,38,P.ink,'center',800);for(let i=0;i<3;i++)line([[-65,-110+i*28],[65-i*20,-110+i*28]],'#b9ab88',7);coin(58,0,42)});
+  P_(at(2,'Suele moverse'),1290,810,()=>{rr(-330,-42,660,84,42,P.ink);tx('Menos sube y baja, menos rendimiento',0,2,34)})},
+ inflacion(){H('La inflación');const s=at(1,'Lo que hoy'),k=S(s+.8,at(1,'casi mil')-s);
+  const x0=860,y0=790;for(let i=0;i<=10;i++){const v=1000*1.04**i,h=v*.33,p=cl(k*10-i+1);if(T<at(1)+.2+i*.02)continue;const hh=i?h*io(p):h*pop(T,at(1)+.2);if(hh<2)continue;rr(x0+i*80,y0-hh,60,hh,12,i==10?P.red:i?P.sky:P.gold)}
+  if(T>at(1)+.4){line([[x0-15,y0+4],[x0+885,y0+4]],P.dim,5);tx('Hoy',x0+30,y0+42,38);if(k>.9)tx('En 10 años',x0+800,y0+42,38);tx('$1,000',x0+40,y0-375,48,P.gold,'center',800)}
+  if(k>.02){tx('$'+Math.round(1000*1.04**(10*k)).toLocaleString('en-US'),x0+800,y0-535,76,P.cream,'center',800);}
+  P_(at(1,'cuatro'),1130,300,()=>{rr(-195,-42,390,84,42,P.ink);tx('+4% cada año',0,2,44,P.cream,'center',800)});
+  if(T<at(1)+.2){const e=S(at(0,'se come'),2);for(let i=0;i<5;i++){const v=cl(e*5-i);if(v<1)A(1010+i*145,520,(1-v)*pop(T,.2+i*.08),()=>{rr(-60,-95,120,190,14,P.green);tx('$',0,0,90,P.ink,'center',800)})}}},
+ fin(){const last=VID==3,n=last?['Aprende.','Reparte.','Ten paciencia.']:[null];
+  if(last)n.forEach((s,i)=>P_(.2+i*.5,1290,330+i*150,()=>tx(s,0,0,118,i==2?P.gold:P.cream,'center',800)));
+  else{P_(.2,1290,330,()=>{rr(-200,-44,400,88,44,P.gold);tx('Siguiente video',0,3,44,P.ink,'center',800)});const s=TL[VID+1].titulo;P_(.5,1290,510,()=>{g.font='800 120px B';const z=Math.min(120,120*1060/g.measureText(s).width);tx(s,0,0,z,P.cream,'center',800)});P_(.8,1290,700,()=>{const d=12*Math.sin(T*5);circ(d,0,72,P.cream);g.beginPath();g.moveTo(-20+d,-36);g.lineTo(38+d,0);g.lineTo(-20+d,36);g.fillStyle=P.rose;g.fill()})}
+  tx('Contenido educativo independiente, sin relación con GBM. Voz generada por computadora.',1290,845,25,P.dim,'center',500)},
+ escalera(){H('Antes de invertir');[['1','Paga deudas caras',P.red],['2','Fondo: 3 a 6 meses',P.gold],['3','Ahora sí, invierte',P.green]].forEach(([n,s,f],i)=>{const k=pop(T,at(i,i==2?'invierte solo':''));if(!k)return;const x=770+i*355,h=(170+i*150)*k;rr(x,840-h,340,h,24,f);tx(n,x+170,840-h+75,100*k,P.ink,'center',800);A(x+170,840-h-45,k,()=>tx(s,0,0,35))})},
+ documentos(){H('Ten a la mano');[[0,'identificación','Identificación oficial vigente'],[0,'comprobante','Comprobante de domicilio, máx. 3 meses'],[1,'CURP','CURP'],[1,'RFC','RFC'],[1,'CLABE','CLABE de una cuenta a tu nombre']].forEach(([i,w,s],k)=>{const u=pop(T,at(i,w));A(1290,300+k*120,u,()=>{rr(-490,-48,980,96,28,P.cream);A(-430,0,pop(T,at(i,w)+.35),()=>check(0,0,30));tx(s,-375,2,41,P.ink,'left')})})},
+ edad(){P_(at(0,'mayores')-.4,1290,400,()=>{circ(0,0,205,P.gold);tx('18+',0,8,190,P.ink,'center',800)});P_(at(1),1040,740,()=>{rr(-235,-75,470,150,36,P.cream);tx('Practica con',0,-24,40,P.ink,'center',500);tx('un simulador',0,26,48,P.ink,'center',800)});P_(at(1,'aprende'),1550,740,()=>{rr(-235,-75,470,150,36,P.cream);tx('Aprende con',0,-24,40,P.ink,'center',500);tx('mamá, papá o tutor',0,26,44,P.ink,'center',800)})},
+ registro(){H('Registro en línea');const st=[['Descarga la app oficial','Descarga'],['Llena tus datos','llena'],['Sube tus documentos','sube'],['Foto del rostro','tómate']];let cur=0;st.forEach((s,i)=>{if(T>at(0,s[1]))cur=i});st.forEach((s,i)=>{const w=at(0,s[1]);P_(w,1520,310+i*105,()=>{rr(-275,-42,550,84,26,i==cur&&T<at(1)?P.gold:P.cream);tx(`${i+1}. ${s[0]}`,-245,2,38,P.ink,'left')})});
+  P_(.15,980,540,()=>phone(0,0,340,610,()=>{if(T>at(1)){tx('¿Cuánto riesgo',0,-190,36,P.ink,'center',800);tx('aguantas?',0,-148,36,P.ink,'center',800);['Conservador','Moderado','Arriesgado'].forEach((s,i)=>{const on=i==1&&T>at(1,'honestidad');rr(-125,-90+i*95,250,72,22,on?P.green:P.sky);tx(s,0,-52+i*95,33,P.ink)})}
+   else if(cur==0){rr(-70,-120,140,140,34,P.rose);line([[0,-90],[0,-20]],P.cream,14);line([[-28,-46],[0,-18],[28,-46]],P.cream,14);rr(-110,70,220,24,12,P.dim);rr(-110,70,220*S(at(0,'Descarga'),1.1),24,12,P.green)}
+   else if(cur==1)for(let i=0;i<4;i++){rr(-120,-170+i*90,240,62,16,'#fff',P.sky,4);rr(-104,-148+i*90,200*cl((T-at(0,'llena'))*3-i*.6),18,9,P.ink)}
+   else if(cur==2){const u=S(at(0,'sube'),1);rr(-90,lerp(120,-120,u),180,220,14,'#fff',P.ink,5);for(let i=0;i<4;i++)line([[-55,lerp(120,-120,u)+50+i*36],[50-i*12,lerp(120,-120,u)+50+i*36]],'#a9bdb8',8)}
+   else{circ(0,-20,112,P.sky,P.green,10);circ(0,-50,42,P.ink);g.beginPath();g.arc(0,60,68,Math.PI,0);g.fillStyle=P.ink;g.fill()}}));
+  P_(at(1),1520,765,()=>{rr(-275,-46,550,92,30,P.ink);tx('Tu perfil de inversionista',0,2,40)})},
+ fraude(){H('Señales de fraude');[['ganancias','“Ganancia garantizada”'],['contraseña','“Pásame tu contraseña”'],['deposites','“Deposita a mi cuenta personal”']].forEach(([w,s],i)=>P_(at(0,w)-.3,1290+(i%2?50:-50),340+i*170,()=>{const e=Math.sin(T*30)*8*cl(1-(T-at(0,w)-.3)*2)*(T>at(0,w)+.3);g.translate(e,0);rr(-440,-62,880,124,36,P.cream);g.beginPath();g.moveTo(-440,0);g.lineTo(-485,50);g.lineTo(-400,50);g.fillStyle=P.cream;g.fill();tx(s,-385,3,48,P.ink,'left');A(400,-40,pop(T,at(0,w)+.35),()=>cross(0,0,44))}))},
+ deposito(){H('Deposita con SPEI');P_(.2,930,500,()=>{phone(0,0,270,480,()=>{tx('Tu banco',0,-140,38,P.ink,'center',800);rr(-95,-70,190,60,16,P.sky);rr(-95,20,190,60,16,P.sky);rr(-95,130,190,64,32,P.rose);tx('Enviar',0,163,32)})});
+  P_(.35,1650,500,()=>{phone(0,0,270,480,()=>{tx('Tu cuenta',0,-140,38,P.ink,'center',800);A(0,-50,pop(T,at(0,'CLABE')),()=>{rr(-105,-38,210,76,16,P.gold);tx('Tu CLABE',0,2,36,P.ink,'center',800)});const k=S(at(0,'el dinero'),1.4);tx('$'+Math.round(1000*k).toLocaleString('en-US'),0,90,64,P.ink,'center',800)})});
+  const a=at(0,'transferencia');P_(a,1290,350,()=>tx('SPEI',0,0,66,P.gold,'center',800));if(T>a&&T<at(1))for(let i=0;i<4;i++){const u=((T-a)*.55-i*.25);if(u>0&&u<4){const z=u%1;coin(lerp(1090,1490,z),540-60*Math.sin(z*3.14),32)}}
+  P_(at(1),1290,815,()=>{rr(-370,-42,740,84,42,P.ink);tx('Revisa el mínimo de cada producto',0,2,38)})},
+ productos(){H('Dos lugares para tu dinero');P_(at(0,'Smart'),1020,510,()=>{rr(-235,-260,470,520,44,P.cream);tx('Smart Cash',0,-190,62,P.ink,'center',800);const n=Math.floor(cl((T-at(0,'rendimientos'))*2.2,0,5));for(let i=0;i<3+n;i++)coin(-90+(i%3)*90,70-Math.floor(i/3)*58,40);tx('Deuda del gobierno',0,165,38,P.ink);tx('La tasa cambia',0,212,34,P.ink,'center',500)});
+  P_(at(1),1560,510,()=>{rr(-235,-260,470,520,44,P.cream);tx('Trading México',0,-190,58,P.ink,'center',800);const k=S(at(1)+.3,1.6),p=[[-170,80],[-110,30],[-60,55],[0,-30],[60,0],[115,-80],[170,-110]];g.save();g.beginPath();g.rect(-190,-150,380*k,300);g.clip();line(p,P.rose,14);g.restore();tx('Acciones y ETFs',0,165,38,P.ink);tx('Suben y bajan',0,212,34,P.ink,'center',500)})},
+ compra(){H('Tu primera compra');const st=[[0,'busca','Busca la clave'],[1,'Revisa','Revisa el precio'],[1,'elige','Elige los títulos'],[1,'confirma','Confirma']];let cur=-1;st.forEach(([i,w],k)=>{if(T>at(i,w))cur=k});st.forEach(([i,w,s],k)=>{const u=at(i,w);P_(u,1530,320+k*115,()=>{rr(-265,-46,530,92,28,k==cur?P.gold:P.cream);tx(`${k+1}. ${s}`,-232,2,42,P.ink,'left')})});
+  P_(.15,970,540,()=>phone(0,0,360,620,()=>{const ty='NAFTRAC'.slice(0,Math.max(0,Math.floor((T-at(0,'NAFTRAC'))*9)));rr(-145,-245,290,64,32,'#fff',P.sky,4);tx(ty||'Buscar…',-115,-212,34,ty?P.ink:'#6d8a88','left',800);
+   if(cur>=0&&T>at(0,'un ETF')){tx('ETF de la bolsa mexicana',0,-150,25,P.ink,'center',500);line([[-140,-40],[-90,-65],[-45,-50],[0,-95],[50,-75],[95,-110],[140,-100]],P.green,10)}
+   if(cur>=1)tx('Precio: $ ___',0,20,36,P.ink);
+   if(cur>=2){const n=T>at(1,'títulos')+.3?2:1;tx('Títulos',-125,95,34,P.ink,'left');circ(35,95,26,P.sky);tx('–',35,93,36,P.ink);tx(n,82,96,42,P.ink,'center',800);circ(128,95,26,P.sky);tx('+',128,93,36,P.ink)}
+   if(cur>=0){const ok=cur>=3;rr(-130,165,260,76,38,ok?P.green:P.rose);tx(ok?'¡Listo!':'Comprar',0,204,38,ok?P.ink:P.cream,'center',800)}}));
+  P_(at(1,'es un ejemplo'),1530,790,()=>{rr(-265,-42,530,84,30,P.ink);tx('Ejemplo, no recomendación',0,2,37)})},
+ ordenes(){H('Dos tipos de orden');const pan=(x,s,n,a,b,col)=>P_(s,x,530,()=>{rr(-250,-270,500,540,44,P.cream);tx(n,0,-205,60,P.ink,'center',800);tx(a,0,185,34,P.ink);tx(b,0,226,34,P.ink)});
+  const pr=u=>-10-55*Math.sin(u*7)-28*Math.sin(u*17)+70*u*u*1.4;
+  const cur=(x,s,d,stop)=>{const k=cl((T-s)/d);const p=[];for(let u=0;u<=k+.001;u+=.01)p.push([x-200+400*u,530+pr(u)]);if(p.length>1)line(p,'#3aa6b9',11);return k};
+  const a=at(0,'A mercado');pan(1020,a,'A mercado','Compras de inmediato,','al precio que haya');if(T>a+.5){cur(1020,a+.5,3.6);P_(a+1.6,1020-200+400*.3,530+pr(.3),()=>check(0,0,32))}
+  const b=at(1);pan(1560,b,'Limitada','Solo compras si llega','a tu precio o menos');if(T>b+.5){const y=580,m=at(1,'precio');if(T>m){g.setLineDash([16,16]);line([[1360,y],[1760,y]],P.red,7);g.setLineDash([]);tx('Tu máximo',1440,y+34,30,'#c23a28','center',800)}cur(1560,b+.6,4.8);let u=0;while(u<1&&pr(u)<50)u+=.005;if(u<1)P_(Math.max(b+.6+4.8*u,m+.2),1560-200+400*u,530+pr(u),()=>check(0,0,32))}},
+ comision(){H('Lo que cuesta operar');P_(at(0,'cero'),1290,350,()=>{tx('0.25% + IVA',0,0,140,P.gold,'center',800);tx('en cada compra y en cada venta',0,98,42)});
+  const b=at(1);P_(b+.2,1290,650,()=>{rr(-480,-150,960,270,40,P.cream);[['Compra','$1,000.00',-105],['Comisión 0.25%','$2.50',-48],['IVA 16%','$0.40',9]].forEach(([l,m,y])=>{tx(l,-430,y,40,P.ink,'left',500);tx(m,430,y,40,P.ink,'right')});});
+  P_(at(1,'dos pesos'),1290,745,()=>{rr(-480,-48,960,96,30,P.rose);tx('Comisión total',-430,2,46,P.cream,'left',800);tx('$2.90',430,2,54,P.cream,'right',800)})},
+ riesgo(){H('Bajar es más fácil que volver');const s1=S(at(0,'bajan veinte'),1.4),s2=S(at(1,'Tienen'),2),v=1000-200*s1+200*s2,y=z=>800-(z-600)*1.05,X=870;
+  P_(.2,X+90,0,()=>0);const bar=(x,z,f,l,sh)=>{if(sh<=0)return;const h=(z*.44)*sh;rr(x-95,810-h,190,h,22,f);tx('$'+Math.round(z).toLocaleString('en-US'),x,810-h-40,58*sh,P.cream,'center',800);tx(l,x,848,34)};
+  bar(900,1000,P.gold,'Al inicio',pop(T,.2));bar(1290,1000-200*s1,P.red,'Después de caer',pop(T,at(0,'Si tus')));bar(1680,800+200*s2,P.green,'Recuperado',pop(T,at(1)));
+  P_(at(0,'bajan veinte'),1095,420,()=>{rr(-95,-42,190,84,42,P.red);tx('–20%',0,2,50,P.cream,'center',800)});P_(at(1,'veinticinco')-.5,1485,420,()=>{rr(-95,-42,190,84,42,P.green);tx('+25%',0,2,50,P.ink,'center',800)})},
+ diversifica(){H('No todo en una canasta');const f=S(at(0,'Si esa'),.7);P_(.25,1010,540,()=>{g.save();g.translate(0,f*60);g.rotate(f*.5);for(let i=0;i<5;i++)coin(-100+i*50,-32-(i%2)*26,36);basket(0,0,190);g.restore();if(f>.6)A(150,-150,pop(T,at(0,'cae todo')),()=>cross(0,0,58))});P_(.3,1010,810,()=>tx('Una sola empresa',0,0,42));
+  const b=at(1),fc=S(at(1,'el tropiezo'),.7);for(let i=0;i<6;i++){const x=1450+(i%3)*165,y=430+Math.floor(i/3)*210,h=i==4;P_(b+.1+i*.12,x,y,()=>{if(h){g.translate(0,fc*28);g.rotate(fc*.5)}coin(-20,-14,24);coin(22,-18,24);basket(0,0,78);});if(h)P_(at(1,'duele'),x+50,y-60,()=>cross(0,0,26));else P_(at(1,'duele')+.1,x+50,y-60,()=>check(0,0,26))}P_(b+.2,1615,810,()=>tx('Repartido entre muchas',0,0,42))},
+ constancia(){H('$500 al mes por 20 años');const k=S(at(0,'Quinientos'),at(0,'ciento veinte')-at(0,'Quinientos')+.6),k2=S(at(1,'ocho'),at(1,'doscientos')-at(1,'ocho')+.8),fv=n=>{const i=.08/12;return 500*((1+i)**n-1)/i};
+  const X=n=>830+n*2.75,Y=v=>800-v*.00165,ar=(fn,kk,f)=>{if(kk<=0)return;g.beginPath();g.moveTo(X(0),800);for(let n=0;n<=240*kk;n+=2)g.lineTo(X(n),Y(fn(n)));g.lineTo(X(240*kk),800);g.fillStyle=f;g.fill()};
+  ar(fv,k2,P.gold);ar(n=>500*n,k,P.sky);line([[815,802],[1500,802]],P.dim,5);tx('Hoy',850,840,34);tx('20 años',1470,840,34);
+  P_(at(0,'ciento veinte'),1690,690,()=>{tx('$120 mil',0,0,66,P.sky,'center',800);tx('lo que pusiste',0,48,34)});P_(at(1,'cerca'),1690,380,()=>{tx('≈ $295 mil',0,0,72,P.gold,'center',800);tx('con 8% anual',0,50,34);tx('(hipotético)',0,90,34)});P_(at(1,'Es un ejemplo'),1100,330,()=>{rr(-240,-42,480,84,42,P.ink);tx('No está garantizado',0,2,42)})},
+ impuestos(){H('Los impuestos');P_(.3,1010,520,()=>{rr(-220,-240,440,480,24,P.cream);tx('Vendiste con ganancia',0,-185,36,P.ink,'center',800);[['Compraste en','$1,000'],['Vendiste en','$1,200'],['Ganancia','$200']].forEach(([a,b],i)=>{tx(a,-185,-100+i*62,34,P.ink,'left',500);tx(b,185,-100+i*62,36,P.ink,'right')});A(0,150,pop(T,at(0,'diez')),()=>{rr(-190,-48,380,96,26,P.rose);tx('ISR 10%:  $20',0,3,50,P.cream,'center',800)})});
+  P_(at(1),1570,400,()=>{rr(-260,-120,520,240,36,P.cream);rr(-260,-120,520,66,[36,36,0,0],P.rose);tx('ABRIL',0,-85,42,P.cream,'center',800);tx('Declaración anual',0,-2,46,P.ink,'center',800);tx('la presentas tú',0,58,38,P.ink,'center',500)});
+  P_(at(1,'dividendos'),1570,670,()=>{rr(-260,-90,520,180,36,P.ink);tx('Guarda tu',0,-30,42,P.cream,'center',500);tx('constancia fiscal',0,26,54,P.gold,'center',800)})},
+ plan(){H('Tu plan');[['fondo','Fondo de emergencia primero'],['empieza','Empieza con poco'],['reparte','Reparte tu dinero'],['sé','Sé constante'],['piensa','Piensa en años, no en días']].forEach(([w,s],k)=>P_(at(0,w),1290,300+k*120,()=>{rr(-430,-48,860,96,28,P.cream);check(-370,0,30);tx(s,-315,2,46,P.ink,'left')}))}
+};
+let TL,VID;
+function chunks(l){const w=l.txt.split(' '),o=[];let b='';w.forEach((a,i)=>{b=(b+' '+a).trim();const rest=w.slice(i+1).join(' ').length;if((b.length>30&&/[.,:?!]$/.test(a)&&rest>20)||(b.length>52&&rest>20)){o.push(b);b=''}});if(b)o.push(b);return o}
+function subs(){for(const l of ESC.L){if(T<l.t-.05||T>l.t+l.d+.25)continue;const ch=chunks(l),n=ch.reduce((a,b)=>a+b.length,0);let u=0,p=(T-l.t)/l.d*n,s=ch.at(-1);for(const k of ch){if(p<u+k.length){s=k;break}u+=k.length}
+  g.font='600 46px B';const w=g.measureText(s).width+80;g.globalAlpha=.88;rr(960-w/2,948,w,86,28,'#06222a');g.globalAlpha=1;tx(s,960,993,46,'#fff','center',600)}}
+function frame(v,f){VID=v;V=TL[v];const t=f/30;let i=V.escenas.findIndex(e=>t<e.e);if(i<0)i=V.escenas.length-1;ESC=V.escenas[i];T=t-ESC.s;
+ bg(t+v*31);const e=V.env,en=((e[f-1]||0)+2*(e[f]||0)+(e[f+1]||0))/4;const last=i==V.escenas.length-1;
+ const a=io((T+.02)/.7),tit=i==0?1:i==1?1-a:0;
+ const col=['riesgo','fraude'].includes(ESC.n)?1:0;
+ axel(lerp(385,400,tit),lerp(500,490,tit),lerp(.98,1.12,tit),t,T<0?0:en,{look:1,point:last?io(T/.5)*(.5+.5*Math.sin(T*3)):io(T/.5)*io((Math.sin(t*.9)+.4)*2),sad:col});
+ if(T>=0){const out=last?1:cl((ESC.e-ESC.s-T)/.25);g.save();g.globalAlpha=1;if(out<1)g.translate(0,-60*(1-out));
+  layer(out);g.restore();subs()}
+ if(last){const k=cl((T-(ESC.e-ESC.s)+.6)/.6);if(k>0){g.globalAlpha=k;g.fillStyle='#06222a';g.fillRect(0,0,1920,1080);g.globalAlpha=1}}
+ if(t<.4){g.globalAlpha=1-t/.4;g.fillStyle='#06222a';g.fillRect(0,0,1920,1080);g.globalAlpha=1}}
+// desvanecer el contenido completo mediante copia del fondo
+const buf=new OffscreenCanvas(1920,1080),bc=buf.getContext('2d');
+function layer(out){if(out>=1)return D[ESC.n]();bc.clearRect(0,0,1920,1080);bc.drawImage(c,0,0);D[ESC.n]();g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-out;g.drawImage(buf,0,0);g.restore()}
+async function shot(v,f){frame(v,f);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)}
+</script>
