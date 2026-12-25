@@ -1,8 +1,8 @@
-"""Genera voz, música y línea de tiempo: python3 audio.py MODELO.onnx SALIDA"""
+"""Genera voz, música y línea de tiempo: python3 audio.py MODELO.onnx SALIDA [guion|guion2]"""
 import sys,re,json,wave,os,subprocess,numpy as np
 from piper_tts import PiperVoice, SynthesisConfig
-from guion import VIDEOS
-model,out=sys.argv[1:3]; os.makedirs(out,exist_ok=True)
+import importlib
+model,out=sys.argv[1:3]; VIDEOS=importlib.import_module(sys.argv[3] if len(sys.argv)>3 else 'guion').VIDEOS; os.makedirs(out,exist_ok=True)
 v=PiperVoice.load(model); SR=v.config.sample_rate; FPS=30
 rng=np.random.default_rng(4)
 def say(t):
