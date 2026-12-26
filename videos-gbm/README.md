@@ -33,6 +33,10 @@ Contenido educativo independiente, sin relación con GBM. No es asesoría financ
 - Nvidia, 28 de agosto de 2024, más de –6% tras el cierre: [Fortune](https://fortune.com/2024/08/28/nvidia-earnings-q2-record-ai-optimism-growth-blackwell-change/)
 - Netflix, 20 de abril de 2022, –35%: [CNBC](https://www.cnbc.com/amp/2022/04/20/netflix-plunges-trading-subscriber-loss.html)
 
+## Simulador
+
+`simulador/` es «Bolsa de práctica»: compra y venta con dinero ficticio y precios reales de Yahoo Finance, en pesos. `precios.py base` trae dos años de cierres y `precios.py ahora` trae el último precio. Una tarea programada escribe `ahora.json` en el documento `mercado/ahora` de la base del artefacto. Si vuelves a correr `base`, publica también `precios.json`.
+
 ## Volver a generarlos
 
 Los guiones están en `fuente/guion.py` y `fuente/guion2.py`. Se necesita ffmpeg, Node con Playwright y `pip install piper-tts numpy`.
