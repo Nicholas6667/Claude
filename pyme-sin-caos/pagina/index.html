@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kit Cobra sin Pena | Pyme sin Caos</title><meta name="description" content="Plantilla gratis de Google Sheets que escribe tus recordatorios de cobro y abre WhatsApp con un clic.">
+<style>
+*{box-sizing:border-box;margin:0}body{font:18px/1.55 Inter,system-ui,sans-serif;background:#FFC300;color:#14213D}
+main{max-width:1080px;margin:auto;padding:32px 20px 64px}.brand{font-weight:800;margin-bottom:56px}
+.g{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}h1{font-size:clamp(42px,7vw,76px);line-height:1;letter-spacing:-.035em;font-weight:900;text-wrap:balance}
+p.l{font-size:21px;margin:22px 0 28px;max-width:34em}label{display:block;font-weight:700;margin:0 0 6px}
+input{width:100%;font:inherit;padding:14px 16px;border:2px solid #14213D;border-radius:10px;background:#fff;color:#14213D;margin-bottom:14px}
+button{width:100%;font:inherit;font-weight:800;padding:16px;border:0;border-radius:10px;background:#14213D;color:#fff;cursor:pointer}button:hover{background:#22335c}
+:focus-visible{outline:3px solid #0B8F5A;outline-offset:3px}small{display:block;margin-top:12px}#e{font-weight:700;margin-top:12px}
+.demo{background:#fff;border-radius:18px;overflow:hidden}.r{display:grid;grid-template-columns:1.2fr 1fr auto;gap:12px;padding:15px 20px;border-bottom:1px solid #dfe2ea}.r b:last-child{color:#0B6E4F}.h{background:#14213D;color:#fff;font-weight:700}
+.b{margin:22px 20px 24px;background:#D8F5DD;border-radius:18px 18px 4px 18px;padding:18px}
+ul{list-style:none;padding:0;margin-top:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;border-top:3px solid #14213D;padding-top:28px}li b{display:block;font-size:21px}
+@media(max-width:800px){.g,ul{grid-template-columns:1fr}.brand{margin-bottom:32px}.g{gap:36px}}
+.r>:last-child{min-width:88px;text-align:right}</style></head><body><main><p class="brand">Pyme sin Caos</p>
+<div class="g"><div><h1>Cobra por WhatsApp sin pena</h1><p class="l">Una hoja gratis que escribe el recordatorio de pago y abre el chat de tu cliente. Tú solo revisas y envías.</p>
+<!-- PASO ÚNICO: pega en action la dirección que te da tu servicio de correo (MailerLite, Brevo, Kit...) y ajusta los name si te lo pide. -->
+<form id="f" action="" method="post"><label for="n">Nombre</label><input id="n" name="name" autocomplete="given-name" required><label for="c">Correo</label><input id="c" name="email" type="email" autocomplete="email" required><button>Enviarme el kit gratis</button>
+<p id="e" role="status"></p><small>Recibirás el kit y consejos para tu negocio. Puedes darte de baja cuando quieras.</small></form></div>
+<div class="demo"><div class="r h"><span>Cliente</span><span>Monto</span><span>WhatsApp</span></div><div class="r"><span>Laura</span><span>$1,250</span><b>Enviar</b></div><div class="r"><span>Taller Ruiz</span><span>$4,800</span><b>Enviar</b></div><p class="b">Hola Laura, te recuerdo tu pago de $1,250.00, que vence el 21/01/2027. ¡Gracias!</p></div></div>
+<ul><li><b>Hoja de cobros</b>Calcula quién vence, cuándo y cuánto te deben en total.</li><li><b>12 mensajes</b>Para antes, el día y después del vencimiento.</li><li><b>Sin instalar nada</b>Funciona con tu cuenta de Google y tu WhatsApp de siempre.</li></ul></main>
+<script>f.addEventListener('submit',ev=>{if(!f.getAttribute('action')){ev.preventDefault();e.textContent='El formulario aún no está conectado a un servicio de correo.'}})</script></body></html>
