@@ -119,7 +119,7 @@ function Constructor.construir(Config)
 		local p = pieza("Reliquia", Vector3.new(3, 3, 3), Vector3.new(0, y + 17, z + dz), Color3.fromRGB(255, 210, 70), Enum.Material.Neon)
 		p.Shape = Enum.PartType.Ball
 		p.CanCollide = false
-		table.insert(mapa.reliquias, { parte = p, posicion = Vector3.new(0, y + 17, z + dz) })
+		table.insert(mapa.reliquias, { parte = p, posicion = Vector3.new(0, y + 17, z + dz), mundo = 1 })
 	end
 
 	-- 1. Primeros pasos
@@ -225,6 +225,11 @@ function Constructor.construir(Config)
 	-- 14. Meta
 	base()
 	piso(20, 30)
+	local portal = pieza("Portal", Vector3.new(12, 14, 1), Vector3.new(0, y + 7, z - 4), Color3.fromRGB(60, 230, 255), Enum.Material.Neon)
+	portal.CanCollide = false
+	portal.Transparency = 0.3
+	mapa.portalZ = z - 6
+	mapa.finZ = z
 
 	-- Decoración: columnas flotantes a los lados
 	local azar = Random.new(7)

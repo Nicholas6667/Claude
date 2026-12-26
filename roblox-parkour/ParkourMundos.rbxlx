@@ -44,6 +44,14 @@ return {
 	EsperaGuardian = 2, -- segundos de ventaja
 	FrenoPorEco = 2, -- segundos que cada estatua frena al Guardián
 
+	OlasDron = 10, -- descargas que hay que aguantar contra el Dron
+
+	-- Qué puntos de control pertenecen a cada mundo
+	Mundos = {
+		{ nombre = "Templo de los Ecos", inicio = 1, fin = 14 },
+		{ nombre = "Ciudad al Revés", inicio = 15, fin = 28 },
+	},
+
 	Niveles = {
 		{ "Primeros pasos", "Salta de bloque en bloque." },
 		{ "Tu primer eco", "Ese salto es imposible... Cae en la lava y mira qué pasa." },
@@ -58,18 +66,58 @@ return {
 		{ "Tres vidas, un puente", "Necesitarás tus tres ecos." },
 		{ "El examen", "Tres ecos exactos: botón, lava y rayo." },
 		{ "EL GUARDIÁN", "¡Corre! Los ecos que dejes en el camino lo frenan." },
-		{ "¡Mundo 1 completado!", "Próximo mundo: la Ciudad al Revés." },
+		{ "¡Mundo 1 completado!", "Entra al portal para ir a la Ciudad al Revés." },
+		-- Mundo 2
+		{ "Arriba es abajo", "Presiona Q para invertir la gravedad." },
+		{ "Zigzag", "Voltea antes de que se acabe el piso." },
+		{ "Zona roja", "Lo rojo quema. Cámbiate de lado." },
+		{ "Salto de fe", "Corre, sal de la orilla y voltea en el aire." },
+		{ "Rascacielos", "Rodea cada muro por el lado libre." },
+		{ "Semáforo", "El rojo cambia de lado. Voltea a tiempo." },
+		{ "Elevadores láser", "Espera a que cada láser se aleje." },
+		{ "La isla", "Voltea debajo de la isla." },
+		{ "Cintas", "Una cinta te ayuda y la otra te regresa." },
+		{ "Tres llaves", "Junta las 3 llaves para abrir la puerta." },
+		{ "Losas del cielo", "Una voltereta por salto. No te detengas." },
+		{ "El examen", "Todo lo que aprendiste, seguido." },
+		{ "EL DRON", "Avisa en amarillo antes de quemar. ¡Voltea y aguanta!" },
+		{ "¡Mundo 2 completado!", "Próximo mundo: la Casa Gigante." },
 	},
 }
 ]]></string>
       </Properties>
     </Item>
+    <Item class="ModuleScript" referent="4">
+      <Properties>
+        <string name="Name">Espejo</string>
+        <string name="Source"><![CDATA[-- La ciudad existe dos veces: la normal y una copia girada 180 grados.
+-- Invertir la gravedad es pasar de una a la otra en el punto equivalente.
+local Espejo = {}
+Espejo.X = 400 -- la copia está centrada en X = 400
+
+function Espejo.volteado(pos)
+	return pos.X > Espejo.X / 2
+end
+
+-- "sumaY" = altura del piso + altura del techo. Sirve de ida y de vuelta.
+function Espejo.punto(pos, sumaY)
+	return Vector3.new(Espejo.X - pos.X, sumaY - pos.Y, pos.Z)
+end
+
+function Espejo.velocidad(v)
+	return Vector3.new(-v.X, -v.Y, v.Z)
+end
+
+return Espejo
+]]></string>
+      </Properties>
+    </Item>
   </Item>
-  <Item class="ServerScriptService" referent="4">
+  <Item class="ServerScriptService" referent="5">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="ModuleScript" referent="5">
+    <Item class="ModuleScript" referent="6">
       <Properties>
         <string name="Name">Constructor</string>
         <string name="Source"><![CDATA[-- Construye el Mundo 1. El camino avanza hacia +Z.
@@ -193,7 +241,7 @@ function Constructor.construir(Config)
 		local p = pieza("Reliquia", Vector3.new(3, 3, 3), Vector3.new(0, y + 17, z + dz), Color3.fromRGB(255, 210, 70), Enum.Material.Neon)
 		p.Shape = Enum.PartType.Ball
 		p.CanCollide = false
-		table.insert(mapa.reliquias, { parte = p, posicion = Vector3.new(0, y + 17, z + dz) })
+		table.insert(mapa.reliquias, { parte = p, posicion = Vector3.new(0, y + 17, z + dz), mundo = 1 })
 	end
 
 	-- 1. Primeros pasos
@@ -299,6 +347,11 @@ function Constructor.construir(Config)
 	-- 14. Meta
 	base()
 	piso(20, 30)
+	local portal = pieza("Portal", Vector3.new(12, 14, 1), Vector3.new(0, y + 7, z - 4), Color3.fromRGB(60, 230, 255), Enum.Material.Neon)
+	portal.CanCollide = false
+	portal.Transparency = 0.3
+	mapa.portalZ = z - 6
+	mapa.finZ = z
 
 	-- Decoración: columnas flotantes a los lados
 	local azar = Random.new(7)
@@ -321,11 +374,284 @@ return Constructor
 ]]></string>
       </Properties>
     </Item>
-    <Item class="Script" referent="6">
+    <Item class="ModuleScript" referent="7">
+      <Properties>
+        <string name="Name">Mundo2</string>
+        <string name="Source"><![CDATA[-- Construye el Mundo 2: Ciudad al Revés. Todo se crea dos veces (normal y volteado).
+local Mundo2 = {}
+
+function Mundo2.construir(Config, Espejo, mapa, z)
+	local carpeta = Instance.new("Folder")
+	carpeta.Name = "Mundo2"
+	carpeta.Parent = mapa.carpeta
+	local y = mapa.bases[#mapa.bases].y
+	local H = 26 -- distancia entre piso y techo
+	local sumaY = 2 * y + H
+	local m = {
+		y = y, H = H, sumaY = sumaY,
+		rojos = {}, barras = {}, cintas = {}, llaves = {}, jefe = {},
+	}
+	mapa.m2 = m
+
+	local NOCHE = Color3.fromRGB(38, 40, 66)
+	local CIAN = Color3.fromRGB(60, 230, 255)
+	local ROSA = Color3.fromRGB(255, 70, 200)
+	local ROJO = Color3.fromRGB(255, 40, 50)
+	local neon = Enum.Material.Neon
+
+	local function par(nombre, tamano, pos, color, material, choca)
+		local lista = {}
+		for i, p3 in { pos, Espejo.punto(pos, sumaY) } do
+			local p = Instance.new("Part")
+			p.Name = nombre
+			p.Anchored = true
+			p.Size = tamano
+			p.CFrame = CFrame.new(p3)
+			p.Color = color
+			p.Material = material or Enum.Material.SmoothPlastic
+			p.TopSurface = Enum.SurfaceType.Smooth
+			p.BottomSurface = Enum.SurfaceType.Smooth
+			p.CanCollide = choca ~= false
+			p.Parent = carpeta
+			lista[i] = p
+		end
+		return lista
+	end
+
+	-- lado: "s" = suelo, "t" = techo
+	local function placa(lado, z0, largo, ancho)
+		ancho = ancho or 14
+		local cy = if lado == "s" then y - 1 else y + H + 1
+		local partes = par("Placa", Vector3.new(ancho, 2, largo), Vector3.new(0, cy, z0 + largo / 2), NOCHE)
+		local color = if lado == "s" then CIAN else ROSA
+		for _, l in { -1, 1 } do
+			par("Borde", Vector3.new(0.4, 2.1, largo), Vector3.new(l * (ancho / 2 - 0.2), cy, z0 + largo / 2), color, neon, false)
+		end
+		return partes
+	end
+
+	-- Zona roja: mata al tocarla. Con "fase" se prende y apaga.
+	local function rojo(lado, z0, largo, fase)
+		local cy = if lado == "s" then y + 0.2 else y + H - 0.2
+		local r = {
+			partes = par("Rojo", Vector3.new(13, 0.4, largo), Vector3.new(0, cy, z0 + largo / 2), ROJO, neon, false),
+			lado = lado, z0 = z0, z1 = z0 + largo, fase = fase, activo = true,
+		}
+		table.insert(m.rojos, r)
+		return r
+	end
+
+	-- Avanza creando suelo y/o techo
+	local function tramo(largo, suelo, techo)
+		if suelo then placa("s", z, largo) end
+		if techo then placa("t", z, largo) end
+		z += largo
+	end
+
+	-- Muro que sale del suelo o del techo y deja paso solo por el otro lado
+	local function muro(lado, dz)
+		local alto = 15
+		local cy = if lado == "s" then y + alto / 2 else y + H - alto / 2
+		par("Muro", Vector3.new(14, alto, 2), Vector3.new(0, cy, z + dz), if lado == "s" then CIAN else ROSA, Enum.Material.Glass)
+	end
+
+	local function barra(dz, ritmo, fase)
+		table.insert(m.barras, {
+			partes = par("Barra", Vector3.new(16, 1, 1), Vector3.new(0, y + H / 2, z + dz), ROJO, neon, false),
+			z = z + dz, ritmo = ritmo, fase = fase, y = y + H / 2,
+		})
+	end
+
+	local function cinta(lado, z0, largo, velocidad)
+		local partes = placa(lado, z0, largo)
+		for _, p in partes do
+			p.Color = if velocidad > 0 then Color3.fromRGB(40, 150, 90) else Color3.fromRGB(150, 90, 30)
+			table.insert(m.cintas, { parte = p, velocidad = Vector3.new(0, 0, velocidad) })
+		end
+	end
+
+	-- Puerta que cada jugador abre solo para sí mismo
+	local function puertaPropia(nombre, dz)
+		par(nombre, Vector3.new(20, H, 2), Vector3.new(0, y + H / 2, z + dz), Color3.fromRGB(120, 60, 200), neon)
+	end
+
+	local function reliquia(cy, dz)
+		local pos = Vector3.new(0, y + cy, z + dz)
+		local partes = par("Reliquia", Vector3.new(3, 3, 3), pos, Color3.fromRGB(255, 210, 70), neon, false)
+		table.insert(mapa.reliquias, { parte = partes[1], posicion = pos, mundo = 2 })
+	end
+
+	local function base()
+		local i = #mapa.bases + 1
+		local n = i - Config.Mundos[2].inicio + 1
+		placa("s", z, 14, 20)
+		placa("t", z, 14, 20)
+		local luz = par("Luz" .. i, Vector3.new(20, 0.2, 1), Vector3.new(0, y + 0.1, z + 1), Color3.fromRGB(110, 110, 130), neon, false)
+		for lado, p in luz do
+			local cartel = Instance.new("BillboardGui")
+			cartel.Size = UDim2.fromScale(16, 3)
+			cartel.StudsOffsetWorldSpace = Vector3.new(0, if lado == 1 then 13 else -13, 0)
+			cartel.MaxDistance = 140
+			cartel.Parent = p
+			local t = Instance.new("TextLabel")
+			t.Size = UDim2.fromScale(1, 1)
+			t.BackgroundTransparency = 1
+			t.TextScaled = true
+			t.Font = Enum.Font.FredokaOne
+			t.TextColor3 = CIAN
+			t.TextStrokeTransparency = 0.3
+			t.Rotation = if lado == 1 then 0 else 180
+			t.Text = (if n <= 12 then n .. ". " else "") .. Config.Niveles[i][1]
+			t.Parent = cartel
+		end
+		table.insert(mapa.bases, { z0 = z, z1 = z + 14, y = y, luz = luz[1] })
+		z += 14
+	end
+
+	local inicio = z
+	-- 1. Arriba es abajo
+	base()
+	tramo(12, true, true)
+	tramo(26, false, true)
+	tramo(14, true, true)
+	-- 2. Zigzag
+	base()
+	for _ = 1, 2 do
+		tramo(10, true, true)
+		tramo(16, false, true)
+		tramo(12, true, true)
+		tramo(16, true, false)
+	end
+	-- 3. Pisos rojos
+	base()
+	for i = 1, 4 do
+		rojo(if i % 2 == 1 then "s" else "t", z + 12, 14)
+		tramo(26, true, true)
+	end
+	tramo(8, true, true)
+	-- 4. Salto de fe: hay que voltear en el aire
+	base()
+	tramo(8, true, false)
+	for i = 1, 5 do
+		z += 4
+		tramo(14, i % 2 == 0, i % 2 == 1)
+	end
+	tramo(10, true, true)
+	-- 5. Rascacielos
+	base()
+	reliquia(H / 2, 5)
+	for i = 1, 5 do
+		muro(if i % 2 == 1 then "s" else "t", i * 15)
+	end
+	tramo(84, true, true)
+	-- 6. Semáforo
+	base()
+	rojo("s", z + 6, 60, 0)
+	rojo("t", z + 6, 60, 2)
+	tramo(72, true, true)
+	-- 7. Elevadores láser
+	base()
+	for i = 1, 5 do barra(i * 12, 1.1 + i * 0.1, i * 1.3) end
+	tramo(68, true, true)
+	-- 8. La isla: una placa flotante a media altura
+	base()
+	reliquia(19, 14)
+	tramo(8, true, false)
+	par("Isla", Vector3.new(14, 2, 40), Vector3.new(0, y + 13, z + 20), CIAN, Enum.Material.Glass)
+	tramo(12, true, false)
+	z += 16
+	tramo(26, false, true)
+	tramo(14, true, true)
+	-- 9. Cintas
+	base()
+	tramo(12, true, true)
+	cinta("s", z, 40, -22)
+	cinta("t", z, 40, 6)
+	z += 40
+	tramo(16, true, true)
+	cinta("s", z, 40, 6)
+	cinta("t", z, 40, -22)
+	rojo("s", z + 14, 5)
+	z += 40
+	tramo(10, true, true)
+	-- 10. Tres llaves
+	base()
+	for i, k in { { 1.5, 12 }, { H - 3, 30 }, { 3, 48 } } do
+		local pos = Vector3.new(0, y + k[1] + 1.5, z + k[2])
+		local partes = par("Llave" .. i, Vector3.new(2, 2, 2), pos, Color3.fromRGB(255, 220, 60), neon, false)
+		m.llaves[i] = { partes = partes, posicion = pos }
+	end
+	rojo("s", z + 20, 20)
+	rojo("t", z + 38, 16)
+	reliquia(H / 2, 56)
+	puertaPropia("PuertaLlaves", 62)
+	tramo(70, true, true)
+	-- 11. Losas del cielo
+	base()
+	tramo(6, true, false)
+	for i = 1, 8 do
+		z += 4
+		tramo(9, i % 2 == 0, i % 2 == 1)
+	end
+	tramo(10, true, true)
+	-- 12. El examen
+	base()
+	muro("s", 16)
+	muro("t", 32)
+	tramo(42, true, true)
+	rojo("s", z + 4, 30, 0)
+	rojo("t", z + 4, 30, 2)
+	tramo(38, true, true)
+	tramo(8, true, false)
+	z += 4
+	tramo(14, false, true)
+	z += 4
+	tramo(10, true, false)
+	barra(8, 1.4, 0)
+	tramo(14, true, true)
+	-- 13. El Dron
+	base()
+	m.jefe.z0 = z
+	m.jefe.s = rojo("s", z + 4, 52)
+	m.jefe.t = rojo("t", z + 4, 52)
+	m.jefe.s.jefe, m.jefe.t.jefe = true, true
+	local centro = Vector3.new(0, y + H / 2, z + 48)
+	m.jefe.dron = par("Dron", Vector3.new(7, 7, 7), centro, Color3.fromRGB(25, 25, 40), Enum.Material.Metal, false)
+	m.jefe.ojo = par("OjoDron", Vector3.new(4, 4, 1), centro - Vector3.new(0, 0, 3.4), CIAN, neon, false)
+	for _, p in m.jefe.dron do p.Shape = Enum.PartType.Ball end
+	puertaPropia("PuertaDron", 58)
+	tramo(56, true, true)
+	m.jefe.z1 = z
+	tramo(8, true, true)
+	-- 14. Meta
+	base()
+	tramo(24, true, true)
+
+	-- Rascacielos de adorno
+	local azar = Random.new(11)
+	for dz = inicio, z, 32 do
+		for _, l in { -1, 1 } do
+			local alto = azar:NextNumber(90, 170)
+			local px, ancho = l * azar:NextNumber(45, 75), azar:NextNumber(16, 26)
+			local cy = y + azar:NextNumber(25, 60) - alto / 2
+			par("Edificio", Vector3.new(ancho, alto, ancho), Vector3.new(px, cy, dz), Color3.fromRGB(24, 24, 44))
+			for k = 1, 3 do
+				par("Ventanas", Vector3.new(ancho + 0.4, 1.2, ancho + 0.4), Vector3.new(px, cy + alto / 2 - k * 14, dz), if k % 2 == 0 then CIAN else ROSA, neon, false)
+			end
+		end
+	end
+	return z
+end
+
+return Mundo2
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="Script" referent="8">
       <Properties>
         <string name="Name">Principal</string>
         <token name="RunContext">0</token>
-        <string name="Source"><![CDATA[-- Lógica del Mundo 1. El servidor decide todo lo importante.
+        <string name="Source"><![CDATA[-- Lógica de los mundos. El servidor decide todo lo importante.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -334,7 +660,13 @@ local DataStoreService = game:GetService("DataStoreService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Constructor = require(script.Parent:WaitForChild("Constructor"))
 
+local Espejo = require(ReplicatedStorage:WaitForChild("Espejo"))
+local Mundo2 = require(script.Parent:WaitForChild("Mundo2"))
+
 local mapa = Constructor.construir(Config)
+Mundo2.construir(Config, Espejo, mapa, mapa.finZ + 120)
+local m2 = mapa.m2
+for _, c in m2.cintas do c.parte.AssemblyLinearVelocity = c.velocidad end
 mapa.carpeta.Parent = workspace
 local carpetaEcos = Instance.new("Folder")
 carpetaEcos.Name = "Ecos"
@@ -348,8 +680,8 @@ accionRemota.Name = "Accion"
 accionRemota.Parent = ReplicatedStorage
 
 local TAM = Config.TamanoEco
-local META = #mapa.bases
-local JEFE = META - 1
+local JEFE = 13 -- el Guardián
+local NIVEL_LLAVES, NIVEL_DRON = 24, 27
 local datos = {} -- datos de cada jugador
 local reloj = 0
 local jefe = { activo = false, z = 0, tiempo = 0, freno = 0 }
@@ -387,13 +719,17 @@ local function guardar(jugador)
 			for i = 1, #mapa.reliquias do
 				reliquias[i] = d.reliquias[i] == true or (viejo.reliquias ~= nil and viejo.reliquias[i] == true)
 			end
-			local tiempo = d.mejorTiempo
-			if viejo.mejorTiempo and (not tiempo or viejo.mejorTiempo < tiempo) then tiempo = viejo.mejorTiempo end
+			local tiempos = table.clone(viejo.tiempos or {})
+			for k, t in d.tiempos do
+				tiempos[k] = math.min(t, tiempos[k] or t)
+			end
 			return {
 				etapa = d.etapa,
 				victorias = math.max(d.victorias, viejo.victorias or 0),
 				muertes = math.max(d.muertes, viejo.muertes or 0),
-				mejorTiempo = tiempo,
+				tiempos = tiempos,
+				avance = d.avance,
+				abierto = math.max(d.abierto, viejo.abierto or 1),
 				reliquias = reliquias,
 			}
 		end)
@@ -402,10 +738,29 @@ local function guardar(jugador)
 end
 
 ---------------------------------------------------------------- Ayudas
-local function contarReliquias(d)
+local function mundoDe(etapa)
+	for i, m in Config.Mundos do
+		if etapa <= m.fin then return i, m end
+	end
+	return #Config.Mundos, Config.Mundos[#Config.Mundos]
+end
+
+-- Cuántas reliquias tiene de un mundo, y cuántas hay
+local function contarReliquias(d, mundo)
+	local n, total = 0, 0
+	for i, r in mapa.reliquias do
+		if r.mundo == mundo then
+			total += 1
+			if d.reliquias[i] then n += 1 end
+		end
+	end
+	return n, total
+end
+
+local function contarLlaves(d)
 	local n = 0
-	for i = 1, #mapa.reliquias do
-		if d.reliquias[i] then n += 1 end
+	for i = 1, #m2.llaves do
+		if d.llaves[i] then n += 1 end
 	end
 	return n
 end
@@ -413,9 +768,14 @@ end
 local function avisar(jugador, mensaje)
 	local d = datos[jugador]
 	if not d then return end
+	local mundo = mundoDe(d.etapa)
 	estadoRemoto:FireClient(jugador, {
+		mundo = mundo, abierto = d.abierto, sumaY = m2.sumaY,
+		llaves = { d.llaves[1] == true, d.llaves[2] == true, d.llaves[3] == true }, olas = d.olas,
+		puertas = { PuertaLlaves = contarLlaves(d) == #m2.llaves, PuertaDron = d.olas >= Config.OlasDron },
+		estela = contarReliquias(d, 2) == 3,
 		etapa = d.etapa, ecos = #d.ecos, muertes = d.muertes,
-		reliquias = contarReliquias(d), mejorTiempo = d.mejorTiempo, mensaje = mensaje,
+		reliquias = contarReliquias(d, mundo), mejorTiempo = d.tiempos["m" .. mundo], mensaje = mensaje,
 	})
 	if d.marcaNivel then d.marcaNivel.Value = d.etapa end
 	if d.marcaVictorias then d.marcaVictorias.Value = d.victorias end
@@ -471,7 +831,7 @@ local function crearEco(jugador, d, pies)
 	caja.Anchored = true
 	caja.Size = TAM
 	caja.CFrame = CFrame.new(pies.X, tope + TAM.Y / 2, pies.Z)
-	local oro = contarReliquias(d) == #mapa.reliquias
+	local oro = contarReliquias(d, 1) == 3
 	caja.Color = if oro then Color3.fromRGB(255, 200, 60) else Color3.fromRGB(150, 220, 255)
 	caja.Material = Enum.Material.Glass
 	caja.Transparency = 0.55
@@ -519,6 +879,7 @@ end
 
 local function morir(jugador, d, pies, dejaEco)
 	d.muertes += 1
+	d.olas, d.enOla = 0, false
 	if dejaEco then crearEco(jugador, d, pies) end
 	colocar(jugador)
 	avisar(jugador)
@@ -527,20 +888,75 @@ end
 ---------------------------------------------------------------- Avance
 local function avanzar(jugador, d)
 	d.etapa += 1
+	d.llaves, d.olas = {}, 0
 	borrarEcos(d)
+	local mundo, info = mundoDe(d.etapa)
+	d.avance["m" .. mundo] = d.etapa
 	local mensaje = "¡Punto de control!"
-	if d.etapa == META then
+	if d.etapa == info.fin then
 		d.victorias += 1
-		mensaje = "¡Venciste al Guardián!"
+		mensaje = if mundo == 1 then "¡Venciste al Guardián!" else "¡Apagaste al Dron!"
+		d.abierto = math.max(d.abierto, math.min(mundo + 1, #Config.Mundos))
 		if d.inicio then
 			local t = reloj - d.inicio
 			mensaje ..= string.format(" Tiempo: %d:%02d", t // 60, t % 60)
-			if not d.mejorTiempo or t < d.mejorTiempo then d.mejorTiempo = t end
+			d.tiempos["m" .. mundo] = math.min(t, d.tiempos["m" .. mundo] or t)
 			d.inicio = nil
 		end
 		task.spawn(guardar, jugador)
 	end
 	avisar(jugador, mensaje)
+end
+
+-- Cambia de mundo. Si ya lo terminó (o pide repetir), empieza de nuevo.
+local function irAMundo(jugador, d, mundo, repetir)
+	local info = Config.Mundos[mundo]
+	if not info or mundo > d.abierto then return end
+	local etapa = d.avance["m" .. mundo] or info.inicio
+	if repetir or etapa >= info.fin then etapa = info.inicio end
+	d.etapa = etapa
+	d.avance["m" .. mundo] = etapa
+	d.llaves, d.olas = {}, 0
+	d.inicio = if etapa == info.inicio then reloj else nil
+	borrarEcos(d)
+	colocar(jugador)
+	avisar(jugador, info.nombre)
+end
+
+local function revisarMundo2(jugador, d, raiz, pies)
+	-- Todo se compara en coordenadas de la ciudad normal
+	local c = raiz.Position
+	local abajo, arriba = pies.Y, raiz.Position.Y + 2
+	if Espejo.volteado(c) then
+		c = Espejo.punto(c, m2.sumaY)
+		abajo, arriba = m2.sumaY - arriba, m2.sumaY - abajo
+	end
+	if math.abs(c.X) < 9 then
+		for _, r in m2.rojos do
+			if r.activo and c.Z > r.z0 - 0.4 and c.Z < r.z1 + 0.4 then
+				if (r.lado == "s" and abajo < m2.y + 0.4) or (r.lado == "t" and arriba > m2.y + m2.H - 0.4) then
+					morir(jugador, d, pies, false)
+					return
+				end
+			end
+		end
+		for _, b in m2.barras do
+			if math.abs(c.Z - b.z) < 1.2 and b.y > abajo - 0.3 and b.y < arriba + 0.3 then
+				morir(jugador, d, pies, false)
+				return
+			end
+		end
+	end
+	if d.etapa == NIVEL_LLAVES then
+		for i, k in m2.llaves do
+			if not d.llaves[i] and (c - k.posicion).Magnitude < 5 then
+				d.llaves[i] = true
+				local n = contarLlaves(d)
+				avisar(jugador, if n == #m2.llaves then "¡Puerta abierta!" else "Llave " .. n .. " de " .. #m2.llaves)
+			end
+		end
+	end
+	return c
 end
 
 local function revisarJugador(jugador, d)
@@ -560,8 +976,21 @@ local function revisarJugador(jugador, d)
 	d.ultimo = pies
 
 	-- Siguiente punto de control (siempre en orden)
-	local sig = mapa.bases[d.etapa + 1]
-	if sig and pies.Z > sig.z0 and pies.Z < sig.z1 and math.abs(pies.X) < 11 and pies.Y > sig.y - 1 and pies.Y < sig.y + 9 then
+	local mundo, info = mundoDe(d.etapa)
+	local centro = raiz.Position
+	local x = pies.X
+	if mundo == 2 then
+		centro = revisarMundo2(jugador, d, raiz, pies)
+		if not centro then return end
+		x = centro.X
+	end
+	if d.etapa == Config.Mundos[1].fin and pies.Z > mapa.portalZ and math.abs(x) < 7 then
+		irAMundo(jugador, d, 2)
+		return
+	end
+	local sig = if d.etapa < info.fin then mapa.bases[d.etapa + 1] else nil
+	if (d.etapa == NIVEL_LLAVES and contarLlaves(d) < #m2.llaves) or (d.etapa == NIVEL_DRON and d.olas < Config.OlasDron) then sig = nil end
+	if sig and pies.Z > sig.z0 and pies.Z < sig.z1 and math.abs(x) < 11 and pies.Y > sig.y - 1 and pies.Y < sig.y + 9 then
 		avanzar(jugador, d)
 		return
 	end
@@ -595,10 +1024,11 @@ local function revisarJugador(jugador, d)
 	end
 	-- Reliquias
 	for i, r in mapa.reliquias do
-		if not d.reliquias[i] and (raiz.Position - r.posicion).Magnitude < 4.5 then
+		if not d.reliquias[i] and r.mundo == mundo and (centro - r.posicion).Magnitude < 4.5 then
 			d.reliquias[i] = true
-			local n = contarReliquias(d)
-			avisar(jugador, if n == #mapa.reliquias then "¡Tus ecos ahora son de ORO!" else "Reliquia " .. n .. " de " .. #mapa.reliquias)
+			local n, total = contarReliquias(d, mundo)
+			local premio = if mundo == 1 then "¡Tus ecos ahora son de ORO!" else "¡Ganaste una estela de neón!"
+			avisar(jugador, if n == total then premio else "Reliquia " .. n .. " de " .. total)
 		end
 	end
 end
@@ -702,10 +1132,75 @@ local function moverJefe(dt)
 	end
 end
 
+-- Mundo 2: semáforos, láseres y el Dron
+local dron = { t = 0, objetivo = nil }
+local AVISO, QUEMA, CICLO = 1.1, 1.8, 2.4
+
+local function pintarRojo(r, activo, aviso)
+	r.activo = activo
+	for _, p in r.partes do
+		p.Transparency = if activo then 0 elseif aviso then 0.4 else 1
+		p.Color = if activo then Color3.fromRGB(255, 40, 50) else Color3.fromRGB(255, 220, 60)
+	end
+end
+
+local function moverCiudad(dt)
+	for _, r in m2.rojos do
+		if r.fase then
+			-- 4 s por vuelta: aviso de 0.8 s, quema 1.5 s, libre 1.7 s
+			local t = (reloj + r.fase) % 4
+			pintarRojo(r, t > 0.8 and t < 2.3, t <= 0.8)
+		end
+	end
+	for _, b in m2.barras do
+		b.y = m2.y + m2.H / 2 + math.sin(reloj * b.ritmo + b.fase) * (m2.H / 2 - 1)
+		local pos = Vector3.new(0, b.y, b.z)
+		b.partes[1].CFrame = CFrame.new(pos)
+		b.partes[2].CFrame = CFrame.new(Espejo.punto(pos, m2.sumaY))
+	end
+
+	local dentro = {}
+	for jugador, d in datos do
+		if d.etapa == NIVEL_DRON and not d.espera then
+			local raiz, pies = cuerpo(jugador)
+			if raiz and pies.Z > m2.jefe.z0 + 4 and pies.Z < m2.jefe.z1 then dentro[jugador] = d end
+		end
+	end
+	local j = m2.jefe
+	if next(dentro) == nil then
+		dron.t, dron.objetivo = 0, nil
+	else
+		local antes = dron.t
+		if not dron.objetivo then dron.objetivo = if math.random() < 0.5 then "s" else "t" end
+		dron.t += dt
+		if antes <= AVISO and dron.t > AVISO then
+			-- Solo cuentan las descargas que viste desde el aviso
+			for _, d in dentro do d.enOla = true end
+		end
+		if dron.t >= CICLO then
+			dron.t, dron.objetivo = 0, nil
+			for jugador, d in dentro do
+				if d.enOla and d.olas < Config.OlasDron then
+					d.olas += 1
+					avisar(jugador, if d.olas == Config.OlasDron then "¡El Dron se apagó! ¡Sal!" else nil)
+				end
+				d.enOla = false
+			end
+		end
+	end
+	for _, lado in { "s", "t" } do
+		local es = dron.objetivo == lado
+		pintarRojo(j[lado], es and dron.t > AVISO and dron.t < QUEMA, es and dron.t <= AVISO)
+	end
+	for _, ojo in j.ojo do
+		ojo.Color = if not dron.objetivo then Color3.fromRGB(60, 230, 255) elseif dron.t <= AVISO then Color3.fromRGB(255, 220, 60) else Color3.fromRGB(255, 40, 50)
+	end
+end
+
 ---------------------------------------------------------------- Jugadores
 local function alEntrar(jugador)
 	if datos[jugador] then return end
-	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, cargado = false, ultimaAccion = 0 }
+	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, tiempos = {}, avance = {}, abierto = 1, llaves = {}, olas = 0, cargado = false, ultimaAccion = 0 }
 	datos[jugador] = d
 	local marcas = Instance.new("Folder")
 	marcas.Name = "leaderstats"
@@ -723,13 +1218,16 @@ local function alEntrar(jugador)
 	if datos[jugador] ~= d then return end
 	d.cargado = ok
 	if guardado then
-		d.etapa = math.clamp(guardado.etapa or 1, 1, META)
+		d.etapa = math.clamp(guardado.etapa or 1, 1, #mapa.bases)
 		d.victorias = guardado.victorias or 0
 		d.muertes = guardado.muertes or 0
-		d.mejorTiempo = guardado.mejorTiempo
+		d.tiempos = guardado.tiempos or {}
+		d.avance = guardado.avance or {}
+		d.abierto = guardado.abierto or 1
 		d.reliquias = guardado.reliquias or {}
 	end
-	if d.etapa == 1 then d.inicio = reloj end
+	local _, info = mundoDe(d.etapa)
+	if d.etapa == info.inicio then d.inicio = reloj end
 
 	local function alAparecer(personaje)
 		personaje:WaitForChild("HumanoidRootPart")
@@ -737,7 +1235,7 @@ local function alEntrar(jugador)
 		humanoide.Died:Connect(function()
 			d.muertes += 1
 			local raiz = personaje:FindFirstChild("HumanoidRootPart")
-			if raiz and not d.espera then crearEco(jugador, d, raiz.Position - Vector3.new(0, 3, 0)) end
+			if raiz and not d.espera and mundoDe(d.etapa) == 1 then crearEco(jugador, d, raiz.Position - Vector3.new(0, 3, 0)) end
 			avisar(jugador)
 		end)
 		task.wait(0.1)
@@ -760,7 +1258,8 @@ accionRemota.OnServerEvent:Connect(function(jugador, accion)
 	local d = datos[jugador]
 	if not d or d.espera or reloj - d.ultimaAccion < 0.4 then return end
 	d.ultimaAccion = reloj
-	if accion == "congelar" then
+	local mundo, info = mundoDe(d.etapa)
+	if accion == "congelar" and mundo == 1 then
 		local raiz, pies = cuerpo(jugador)
 		if not raiz then return end
 		if crearEco(jugador, d, pies) then
@@ -772,12 +1271,12 @@ accionRemota.OnServerEvent:Connect(function(jugador, accion)
 	elseif accion == "borrar" then
 		borrarEcos(d)
 		avisar(jugador)
-	elseif accion == "repetir" and d.etapa == META then
-		d.etapa = 1
-		d.inicio = reloj
-		borrarEcos(d)
-		colocar(jugador)
-		avisar(jugador)
+	elseif accion == "repetir" and d.etapa == info.fin then
+		irAMundo(jugador, d, mundo, true)
+	elseif accion == "mundo1" and mundo ~= 1 then
+		irAMundo(jugador, d, 1)
+	elseif accion == "mundo2" and mundo ~= 2 then
+		irAMundo(jugador, d, 2)
 	end
 end)
 
@@ -786,6 +1285,7 @@ RunService.Heartbeat:Connect(function(dt)
 	reloj += dt
 	moverMecanismos()
 	moverJefe(dt)
+	moverCiudad(dt)
 	for jugador, d in datos do
 		revisarJugador(jugador, d)
 	end
@@ -818,18 +1318,18 @@ end)
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="7">
+  <Item class="StarterPlayer" referent="9">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpHeight">7.2</float>
       <bool name="CharacterUseJumpPower">false</bool>
       <float name="CharacterWalkSpeed">16</float>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="8">
+    <Item class="StarterPlayerScripts" referent="10">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="9">
+      <Item class="LocalScript" referent="11">
         <Properties>
           <string name="Name">Interfaz</string>
           <string name="Source"><![CDATA[-- Pantalla del jugador: nivel, pista, ecos y botones (también sirve en celular).
@@ -837,9 +1337,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ContextActionService = game:GetService("ContextActionService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
 
 local jugador = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Espejo = require(ReplicatedStorage:WaitForChild("Espejo"))
 local estado = ReplicatedStorage:WaitForChild("Estado")
 local accion = ReplicatedStorage:WaitForChild("Accion")
 
@@ -888,37 +1391,139 @@ local function boton(etiqueta, orden, color, nombreAccion)
 	local esquina = Instance.new("UICorner")
 	esquina.CornerRadius = UDim.new(0, 12)
 	esquina.Parent = b
-	b.Activated:Connect(function() accion:FireServer(nombreAccion) end)
+	b.Activated:Connect(function()
+		if type(nombreAccion) == "function" then nombreAccion() else accion:FireServer(nombreAccion) end
+	end)
 	return b
 end
 
-boton("Congelarme (Q)", 0, Color3.fromRGB(60, 140, 210), "congelar")
-boton("Borrar ecos (R)", 1, Color3.fromRGB(130, 80, 160), "borrar")
+---------------------------------------------------------------- Invertir la gravedad
+local actual = nil -- último estado que mandó el servidor
+local puedeVoltear, ultimoVolteo, giro = true, 0, 0
+
+local function voltear()
+	local personaje = jugador.Character
+	local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart")
+	local humanoide = personaje and personaje:FindFirstChildOfClass("Humanoid")
+	if not actual or actual.mundo ~= 2 or not raiz or not humanoide or humanoide.Health <= 0 then return end
+	if not puedeVoltear or os.clock() - ultimoVolteo < 0.2 then return end
+	puedeVoltear, ultimoVolteo = false, os.clock()
+
+	local camara = workspace.CurrentCamera
+	local distancia = (camara.CFrame.Position - raiz.Position).Magnitude
+	local mira, frente = camara.CFrame.LookVector, raiz.CFrame.LookVector
+	local velocidad = raiz.AssemblyLinearVelocity
+	local nueva = Espejo.punto(raiz.Position, actual.sumaY)
+	raiz.CFrame = CFrame.lookAt(nueva, nueva + Vector3.new(-frente.X, 0, frente.Z))
+	raiz.AssemblyLinearVelocity = Espejo.velocidad(velocidad)
+	humanoide:ChangeState(Enum.HumanoidStateType.Freefall)
+	-- La cámara conserva la dirección y da media vuelta para que se sienta el giro
+	local nuevaMira = Vector3.new(-mira.X, mira.Y, mira.Z)
+	camara.CFrame = CFrame.lookAt(nueva - nuevaMira * distancia, nueva)
+	giro = math.pi
+end
+
+RunService.Heartbeat:Connect(function()
+	local personaje = jugador.Character
+	local humanoide = personaje and personaje:FindFirstChildOfClass("Humanoid")
+	-- Una voltereta por salto: se recarga al tocar el piso
+	if humanoide and humanoide.FloorMaterial ~= Enum.Material.Air and os.clock() - ultimoVolteo > 0.2 then
+		puedeVoltear = true
+	end
+end)
+RunService:BindToRenderStep("GiroCamara", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	if giro <= 0 then return end
+	giro = math.max(0, giro - dt * math.pi / 0.25)
+	workspace.CurrentCamera.CFrame *= CFrame.Angles(0, 0, giro)
+end)
+
+---------------------------------------------------------------- Botones
+local congelar = boton("Congelarme (Q)", 0, Color3.fromRGB(60, 140, 210), "congelar")
+local borrar = boton("Borrar ecos (R)", 1, Color3.fromRGB(130, 80, 160), "borrar")
+local invertir = boton("Invertir (Q)", 0, Color3.fromRGB(220, 60, 170), voltear)
+invertir.Visible = false
 local repetir = boton("Jugar otra vez", 2, Color3.fromRGB(60, 170, 100), "repetir")
 repetir.Visible = false
+local cambiar = boton("Mundo 2", 3, Color3.fromRGB(70, 80, 120), function()
+	if actual then accion:FireServer(if actual.mundo == 1 then "mundo2" else "mundo1") end
+end)
+cambiar.Visible = false
 
-local function tecla(nombreAccion, codigo)
-	ContextActionService:BindAction(nombreAccion, function(_, fase)
-		if fase == Enum.UserInputState.Begin then accion:FireServer(nombreAccion) end
+local function tecla(nombre, codigo, hacer)
+	ContextActionService:BindAction(nombre, function(_, fase)
+		if fase == Enum.UserInputState.Begin then hacer() end
 		return Enum.ContextActionResult.Pass
 	end, false, codigo)
 end
-tecla("congelar", Enum.KeyCode.Q)
-tecla("borrar", Enum.KeyCode.R)
+tecla("principal", Enum.KeyCode.Q, function()
+	if actual and actual.mundo == 2 then voltear() else accion:FireServer("congelar") end
+end)
+tecla("borrar", Enum.KeyCode.R, function() accion:FireServer("borrar") end)
+
+local AMBIENTES = {
+	{ ClockTime = 18.2, FogColor = Color3.fromRGB(56, 31, 77), Ambient = Color3.fromRGB(89, 71, 115), OutdoorAmbient = Color3.fromRGB(102, 82, 128) },
+	{ ClockTime = 0, FogColor = Color3.fromRGB(14, 12, 40), Ambient = Color3.fromRGB(95, 95, 150), OutdoorAmbient = Color3.fromRGB(85, 85, 140) },
+}
+
+-- Estela de neón: premio por las reliquias del Mundo 2
+local function ponerEstela(personaje)
+	local raiz = personaje and personaje:WaitForChild("HumanoidRootPart", 5)
+	if not raiz or raiz:FindFirstChild("EstelaNeon") then return end
+	local arriba, abajo = Instance.new("Attachment"), Instance.new("Attachment")
+	arriba.Position, abajo.Position = Vector3.new(0, 1, 0), Vector3.new(0, -1, 0)
+	arriba.Parent, abajo.Parent = raiz, raiz
+	local estela = Instance.new("Trail")
+	estela.Name = "EstelaNeon"
+	estela.Attachment0, estela.Attachment1 = arriba, abajo
+	estela.Color = ColorSequence.new(Color3.fromRGB(60, 230, 255), Color3.fromRGB(255, 70, 200))
+	estela.Transparency = NumberSequence.new(0.2, 1)
+	estela.LightEmission = 1
+	estela.Lifetime = 0.5
+	estela.Parent = raiz
+end
 
 local animacion
 estado.OnClientEvent:Connect(function(e)
+	local cambioMundo = not actual or actual.mundo ~= e.mundo
+	actual = e
+	local info = Config.Mundos[e.mundo]
+	local numero = e.etapa - info.inicio + 1
 	local nivel = Config.Niveles[e.etapa]
-	titulo.Text = (if e.etapa <= 12 then e.etapa .. ". " else "") .. nivel[1]
+	if cambioMundo then
+		for propiedad, valor in AMBIENTES[e.mundo] do Lighting[propiedad] = valor end
+	end
+	titulo.Text = (if numero <= 12 then numero .. ". " else "") .. nivel[1]
 	pista.Text = nivel[2]
-	datos.Text = string.format("Ecos %d/%d   |   Muertes %d   |   Reliquias %d/3", e.ecos, Config.MaxEcos, e.muertes, e.reliquias)
+	local extra = ""
+	if e.mundo == 1 then
+		extra = string.format("Ecos %d/%d   |   ", e.ecos, Config.MaxEcos)
+	elseif numero == 13 then
+		extra = string.format("Descargas %d/%d   |   ", e.olas, Config.OlasDron)
+	end
+	datos.Text = extra .. string.format("Muertes %d   |   Reliquias %d/3", e.muertes, e.reliquias)
 	if e.mejorTiempo then
 		datos.Text ..= string.format("   |   Récord %d:%02d", e.mejorTiempo // 60, e.mejorTiempo % 60)
 	end
-	repetir.Visible = e.etapa == #Config.Niveles
+	repetir.Visible = e.etapa == info.fin
+	congelar.Visible, borrar.Visible, invertir.Visible = e.mundo == 1, e.mundo == 1, e.mundo == 2
+	cambiar.Visible = e.abierto >= 2
+	cambiar.Text = if e.mundo == 1 then "Ir al Mundo 2" else "Ir al Mundo 1"
+	if e.estela then task.spawn(ponerEstela, jugador.Character) end
 	-- Ilumina los puntos de control que ya pasaste
 	local mundo = workspace:FindFirstChild("Mundo1")
-	for i = 1, #Config.Niveles do
+	-- Puertas y llaves propias: solo cambian en tu pantalla
+	local ciudad = mundo and mundo:FindFirstChild("Mundo2")
+	for _, p in if ciudad then ciudad:GetChildren() else {} do
+		if e.puertas[p.Name] ~= nil then
+			p.CanCollide = not e.puertas[p.Name]
+			p.Transparency = if e.puertas[p.Name] then 0.9 else 0.2
+		elseif p.Name:match("^Llave%d$") then
+			p.Transparency = if e.llaves[tonumber(p.Name:sub(6))] then 1 else 0
+		elseif p.Name:match("^Luz%d+$") then
+			p.Color = if tonumber(p.Name:sub(4)) <= e.etapa then Color3.fromRGB(90, 255, 130) else Color3.fromRGB(110, 110, 130)
+		end
+	end
+	for i = 1, Config.Mundos[1].fin do
 		local luz = mundo and mundo:FindFirstChild("Luz" .. i)
 		if luz then luz.Color = if i <= e.etapa then Color3.fromRGB(90, 255, 130) else Color3.fromRGB(110, 110, 130) end
 	end
@@ -936,7 +1541,7 @@ end)
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="10">
+  <Item class="Workspace" referent="12">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="NeedsPivotMigration">false</bool>

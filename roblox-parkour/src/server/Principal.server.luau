@@ -1,4 +1,4 @@
--- Lógica del Mundo 1. El servidor decide todo lo importante.
+-- Lógica de los mundos. El servidor decide todo lo importante.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7,7 +7,13 @@ local DataStoreService = game:GetService("DataStoreService")
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Constructor = require(script.Parent:WaitForChild("Constructor"))
 
+local Espejo = require(ReplicatedStorage:WaitForChild("Espejo"))
+local Mundo2 = require(script.Parent:WaitForChild("Mundo2"))
+
 local mapa = Constructor.construir(Config)
+Mundo2.construir(Config, Espejo, mapa, mapa.finZ + 120)
+local m2 = mapa.m2
+for _, c in m2.cintas do c.parte.AssemblyLinearVelocity = c.velocidad end
 mapa.carpeta.Parent = workspace
 local carpetaEcos = Instance.new("Folder")
 carpetaEcos.Name = "Ecos"
@@ -21,8 +27,8 @@ accionRemota.Name = "Accion"
 accionRemota.Parent = ReplicatedStorage
 
 local TAM = Config.TamanoEco
-local META = #mapa.bases
-local JEFE = META - 1
+local JEFE = 13 -- el Guardián
+local NIVEL_LLAVES, NIVEL_DRON = 24, 27
 local datos = {} -- datos de cada jugador
 local reloj = 0
 local jefe = { activo = false, z = 0, tiempo = 0, freno = 0 }
@@ -60,13 +66,17 @@ local function guardar(jugador)
 			for i = 1, #mapa.reliquias do
 				reliquias[i] = d.reliquias[i] == true or (viejo.reliquias ~= nil and viejo.reliquias[i] == true)
 			end
-			local tiempo = d.mejorTiempo
-			if viejo.mejorTiempo and (not tiempo or viejo.mejorTiempo < tiempo) then tiempo = viejo.mejorTiempo end
+			local tiempos = table.clone(viejo.tiempos or {})
+			for k, t in d.tiempos do
+				tiempos[k] = math.min(t, tiempos[k] or t)
+			end
 			return {
 				etapa = d.etapa,
 				victorias = math.max(d.victorias, viejo.victorias or 0),
 				muertes = math.max(d.muertes, viejo.muertes or 0),
-				mejorTiempo = tiempo,
+				tiempos = tiempos,
+				avance = d.avance,
+				abierto = math.max(d.abierto, viejo.abierto or 1),
 				reliquias = reliquias,
 			}
 		end)
@@ -75,10 +85,29 @@ local function guardar(jugador)
 end
 
 ---------------------------------------------------------------- Ayudas
-local function contarReliquias(d)
+local function mundoDe(etapa)
+	for i, m in Config.Mundos do
+		if etapa <= m.fin then return i, m end
+	end
+	return #Config.Mundos, Config.Mundos[#Config.Mundos]
+end
+
+-- Cuántas reliquias tiene de un mundo, y cuántas hay
+local function contarReliquias(d, mundo)
+	local n, total = 0, 0
+	for i, r in mapa.reliquias do
+		if r.mundo == mundo then
+			total += 1
+			if d.reliquias[i] then n += 1 end
+		end
+	end
+	return n, total
+end
+
+local function contarLlaves(d)
 	local n = 0
-	for i = 1, #mapa.reliquias do
-		if d.reliquias[i] then n += 1 end
+	for i = 1, #m2.llaves do
+		if d.llaves[i] then n += 1 end
 	end
 	return n
 end
@@ -86,9 +115,14 @@ end
 local function avisar(jugador, mensaje)
 	local d = datos[jugador]
 	if not d then return end
+	local mundo = mundoDe(d.etapa)
 	estadoRemoto:FireClient(jugador, {
+		mundo = mundo, abierto = d.abierto, sumaY = m2.sumaY,
+		llaves = { d.llaves[1] == true, d.llaves[2] == true, d.llaves[3] == true }, olas = d.olas,
+		puertas = { PuertaLlaves = contarLlaves(d) == #m2.llaves, PuertaDron = d.olas >= Config.OlasDron },
+		estela = contarReliquias(d, 2) == 3,
 		etapa = d.etapa, ecos = #d.ecos, muertes = d.muertes,
-		reliquias = contarReliquias(d), mejorTiempo = d.mejorTiempo, mensaje = mensaje,
+		reliquias = contarReliquias(d, mundo), mejorTiempo = d.tiempos["m" .. mundo], mensaje = mensaje,
 	})
 	if d.marcaNivel then d.marcaNivel.Value = d.etapa end
 	if d.marcaVictorias then d.marcaVictorias.Value = d.victorias end
@@ -144,7 +178,7 @@ local function crearEco(jugador, d, pies)
 	caja.Anchored = true
 	caja.Size = TAM
 	caja.CFrame = CFrame.new(pies.X, tope + TAM.Y / 2, pies.Z)
-	local oro = contarReliquias(d) == #mapa.reliquias
+	local oro = contarReliquias(d, 1) == 3
 	caja.Color = if oro then Color3.fromRGB(255, 200, 60) else Color3.fromRGB(150, 220, 255)
 	caja.Material = Enum.Material.Glass
 	caja.Transparency = 0.55
@@ -192,6 +226,7 @@ end
 
 local function morir(jugador, d, pies, dejaEco)
 	d.muertes += 1
+	d.olas, d.enOla = 0, false
 	if dejaEco then crearEco(jugador, d, pies) end
 	colocar(jugador)
 	avisar(jugador)
@@ -200,20 +235,75 @@ end
 ---------------------------------------------------------------- Avance
 local function avanzar(jugador, d)
 	d.etapa += 1
+	d.llaves, d.olas = {}, 0
 	borrarEcos(d)
+	local mundo, info = mundoDe(d.etapa)
+	d.avance["m" .. mundo] = d.etapa
 	local mensaje = "¡Punto de control!"
-	if d.etapa == META then
+	if d.etapa == info.fin then
 		d.victorias += 1
-		mensaje = "¡Venciste al Guardián!"
+		mensaje = if mundo == 1 then "¡Venciste al Guardián!" else "¡Apagaste al Dron!"
+		d.abierto = math.max(d.abierto, math.min(mundo + 1, #Config.Mundos))
 		if d.inicio then
 			local t = reloj - d.inicio
 			mensaje ..= string.format(" Tiempo: %d:%02d", t // 60, t % 60)
-			if not d.mejorTiempo or t < d.mejorTiempo then d.mejorTiempo = t end
+			d.tiempos["m" .. mundo] = math.min(t, d.tiempos["m" .. mundo] or t)
 			d.inicio = nil
 		end
 		task.spawn(guardar, jugador)
 	end
 	avisar(jugador, mensaje)
+end
+
+-- Cambia de mundo. Si ya lo terminó (o pide repetir), empieza de nuevo.
+local function irAMundo(jugador, d, mundo, repetir)
+	local info = Config.Mundos[mundo]
+	if not info or mundo > d.abierto then return end
+	local etapa = d.avance["m" .. mundo] or info.inicio
+	if repetir or etapa >= info.fin then etapa = info.inicio end
+	d.etapa = etapa
+	d.avance["m" .. mundo] = etapa
+	d.llaves, d.olas = {}, 0
+	d.inicio = if etapa == info.inicio then reloj else nil
+	borrarEcos(d)
+	colocar(jugador)
+	avisar(jugador, info.nombre)
+end
+
+local function revisarMundo2(jugador, d, raiz, pies)
+	-- Todo se compara en coordenadas de la ciudad normal
+	local c = raiz.Position
+	local abajo, arriba = pies.Y, raiz.Position.Y + 2
+	if Espejo.volteado(c) then
+		c = Espejo.punto(c, m2.sumaY)
+		abajo, arriba = m2.sumaY - arriba, m2.sumaY - abajo
+	end
+	if math.abs(c.X) < 9 then
+		for _, r in m2.rojos do
+			if r.activo and c.Z > r.z0 - 0.4 and c.Z < r.z1 + 0.4 then
+				if (r.lado == "s" and abajo < m2.y + 0.4) or (r.lado == "t" and arriba > m2.y + m2.H - 0.4) then
+					morir(jugador, d, pies, false)
+					return
+				end
+			end
+		end
+		for _, b in m2.barras do
+			if math.abs(c.Z - b.z) < 1.2 and b.y > abajo - 0.3 and b.y < arriba + 0.3 then
+				morir(jugador, d, pies, false)
+				return
+			end
+		end
+	end
+	if d.etapa == NIVEL_LLAVES then
+		for i, k in m2.llaves do
+			if not d.llaves[i] and (c - k.posicion).Magnitude < 5 then
+				d.llaves[i] = true
+				local n = contarLlaves(d)
+				avisar(jugador, if n == #m2.llaves then "¡Puerta abierta!" else "Llave " .. n .. " de " .. #m2.llaves)
+			end
+		end
+	end
+	return c
 end
 
 local function revisarJugador(jugador, d)
@@ -233,8 +323,21 @@ local function revisarJugador(jugador, d)
 	d.ultimo = pies
 
 	-- Siguiente punto de control (siempre en orden)
-	local sig = mapa.bases[d.etapa + 1]
-	if sig and pies.Z > sig.z0 and pies.Z < sig.z1 and math.abs(pies.X) < 11 and pies.Y > sig.y - 1 and pies.Y < sig.y + 9 then
+	local mundo, info = mundoDe(d.etapa)
+	local centro = raiz.Position
+	local x = pies.X
+	if mundo == 2 then
+		centro = revisarMundo2(jugador, d, raiz, pies)
+		if not centro then return end
+		x = centro.X
+	end
+	if d.etapa == Config.Mundos[1].fin and pies.Z > mapa.portalZ and math.abs(x) < 7 then
+		irAMundo(jugador, d, 2)
+		return
+	end
+	local sig = if d.etapa < info.fin then mapa.bases[d.etapa + 1] else nil
+	if (d.etapa == NIVEL_LLAVES and contarLlaves(d) < #m2.llaves) or (d.etapa == NIVEL_DRON and d.olas < Config.OlasDron) then sig = nil end
+	if sig and pies.Z > sig.z0 and pies.Z < sig.z1 and math.abs(x) < 11 and pies.Y > sig.y - 1 and pies.Y < sig.y + 9 then
 		avanzar(jugador, d)
 		return
 	end
@@ -268,10 +371,11 @@ local function revisarJugador(jugador, d)
 	end
 	-- Reliquias
 	for i, r in mapa.reliquias do
-		if not d.reliquias[i] and (raiz.Position - r.posicion).Magnitude < 4.5 then
+		if not d.reliquias[i] and r.mundo == mundo and (centro - r.posicion).Magnitude < 4.5 then
 			d.reliquias[i] = true
-			local n = contarReliquias(d)
-			avisar(jugador, if n == #mapa.reliquias then "¡Tus ecos ahora son de ORO!" else "Reliquia " .. n .. " de " .. #mapa.reliquias)
+			local n, total = contarReliquias(d, mundo)
+			local premio = if mundo == 1 then "¡Tus ecos ahora son de ORO!" else "¡Ganaste una estela de neón!"
+			avisar(jugador, if n == total then premio else "Reliquia " .. n .. " de " .. total)
 		end
 	end
 end
@@ -375,10 +479,75 @@ local function moverJefe(dt)
 	end
 end
 
+-- Mundo 2: semáforos, láseres y el Dron
+local dron = { t = 0, objetivo = nil }
+local AVISO, QUEMA, CICLO = 1.1, 1.8, 2.4
+
+local function pintarRojo(r, activo, aviso)
+	r.activo = activo
+	for _, p in r.partes do
+		p.Transparency = if activo then 0 elseif aviso then 0.4 else 1
+		p.Color = if activo then Color3.fromRGB(255, 40, 50) else Color3.fromRGB(255, 220, 60)
+	end
+end
+
+local function moverCiudad(dt)
+	for _, r in m2.rojos do
+		if r.fase then
+			-- 4 s por vuelta: aviso de 0.8 s, quema 1.5 s, libre 1.7 s
+			local t = (reloj + r.fase) % 4
+			pintarRojo(r, t > 0.8 and t < 2.3, t <= 0.8)
+		end
+	end
+	for _, b in m2.barras do
+		b.y = m2.y + m2.H / 2 + math.sin(reloj * b.ritmo + b.fase) * (m2.H / 2 - 1)
+		local pos = Vector3.new(0, b.y, b.z)
+		b.partes[1].CFrame = CFrame.new(pos)
+		b.partes[2].CFrame = CFrame.new(Espejo.punto(pos, m2.sumaY))
+	end
+
+	local dentro = {}
+	for jugador, d in datos do
+		if d.etapa == NIVEL_DRON and not d.espera then
+			local raiz, pies = cuerpo(jugador)
+			if raiz and pies.Z > m2.jefe.z0 + 4 and pies.Z < m2.jefe.z1 then dentro[jugador] = d end
+		end
+	end
+	local j = m2.jefe
+	if next(dentro) == nil then
+		dron.t, dron.objetivo = 0, nil
+	else
+		local antes = dron.t
+		if not dron.objetivo then dron.objetivo = if math.random() < 0.5 then "s" else "t" end
+		dron.t += dt
+		if antes <= AVISO and dron.t > AVISO then
+			-- Solo cuentan las descargas que viste desde el aviso
+			for _, d in dentro do d.enOla = true end
+		end
+		if dron.t >= CICLO then
+			dron.t, dron.objetivo = 0, nil
+			for jugador, d in dentro do
+				if d.enOla and d.olas < Config.OlasDron then
+					d.olas += 1
+					avisar(jugador, if d.olas == Config.OlasDron then "¡El Dron se apagó! ¡Sal!" else nil)
+				end
+				d.enOla = false
+			end
+		end
+	end
+	for _, lado in { "s", "t" } do
+		local es = dron.objetivo == lado
+		pintarRojo(j[lado], es and dron.t > AVISO and dron.t < QUEMA, es and dron.t <= AVISO)
+	end
+	for _, ojo in j.ojo do
+		ojo.Color = if not dron.objetivo then Color3.fromRGB(60, 230, 255) elseif dron.t <= AVISO then Color3.fromRGB(255, 220, 60) else Color3.fromRGB(255, 40, 50)
+	end
+end
+
 ---------------------------------------------------------------- Jugadores
 local function alEntrar(jugador)
 	if datos[jugador] then return end
-	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, cargado = false, ultimaAccion = 0 }
+	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, tiempos = {}, avance = {}, abierto = 1, llaves = {}, olas = 0, cargado = false, ultimaAccion = 0 }
 	datos[jugador] = d
 	local marcas = Instance.new("Folder")
 	marcas.Name = "leaderstats"
@@ -396,13 +565,16 @@ local function alEntrar(jugador)
 	if datos[jugador] ~= d then return end
 	d.cargado = ok
 	if guardado then
-		d.etapa = math.clamp(guardado.etapa or 1, 1, META)
+		d.etapa = math.clamp(guardado.etapa or 1, 1, #mapa.bases)
 		d.victorias = guardado.victorias or 0
 		d.muertes = guardado.muertes or 0
-		d.mejorTiempo = guardado.mejorTiempo
+		d.tiempos = guardado.tiempos or {}
+		d.avance = guardado.avance or {}
+		d.abierto = guardado.abierto or 1
 		d.reliquias = guardado.reliquias or {}
 	end
-	if d.etapa == 1 then d.inicio = reloj end
+	local _, info = mundoDe(d.etapa)
+	if d.etapa == info.inicio then d.inicio = reloj end
 
 	local function alAparecer(personaje)
 		personaje:WaitForChild("HumanoidRootPart")
@@ -410,7 +582,7 @@ local function alEntrar(jugador)
 		humanoide.Died:Connect(function()
 			d.muertes += 1
 			local raiz = personaje:FindFirstChild("HumanoidRootPart")
-			if raiz and not d.espera then crearEco(jugador, d, raiz.Position - Vector3.new(0, 3, 0)) end
+			if raiz and not d.espera and mundoDe(d.etapa) == 1 then crearEco(jugador, d, raiz.Position - Vector3.new(0, 3, 0)) end
 			avisar(jugador)
 		end)
 		task.wait(0.1)
@@ -433,7 +605,8 @@ accionRemota.OnServerEvent:Connect(function(jugador, accion)
 	local d = datos[jugador]
 	if not d or d.espera or reloj - d.ultimaAccion < 0.4 then return end
 	d.ultimaAccion = reloj
-	if accion == "congelar" then
+	local mundo, info = mundoDe(d.etapa)
+	if accion == "congelar" and mundo == 1 then
 		local raiz, pies = cuerpo(jugador)
 		if not raiz then return end
 		if crearEco(jugador, d, pies) then
@@ -445,12 +618,12 @@ accionRemota.OnServerEvent:Connect(function(jugador, accion)
 	elseif accion == "borrar" then
 		borrarEcos(d)
 		avisar(jugador)
-	elseif accion == "repetir" and d.etapa == META then
-		d.etapa = 1
-		d.inicio = reloj
-		borrarEcos(d)
-		colocar(jugador)
-		avisar(jugador)
+	elseif accion == "repetir" and d.etapa == info.fin then
+		irAMundo(jugador, d, mundo, true)
+	elseif accion == "mundo1" and mundo ~= 1 then
+		irAMundo(jugador, d, 1)
+	elseif accion == "mundo2" and mundo ~= 2 then
+		irAMundo(jugador, d, 2)
 	end
 end)
 
@@ -459,6 +632,7 @@ RunService.Heartbeat:Connect(function(dt)
 	reloj += dt
 	moverMecanismos()
 	moverJefe(dt)
+	moverCiudad(dt)
 	for jugador, d in datos do
 		revisarJugador(jugador, d)
 	end
