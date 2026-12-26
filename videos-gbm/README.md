@@ -6,6 +6,7 @@ Videos en español (1080p, con voz y subtítulos), presentados por Axel el ajolo
 - `serie-2-como-decidir/`: analizar una empresa, P/U, gráficas, noticias y decidir (5 videos). Las empresas y cifras son inventadas.
 - `serie-3-explicado-facil/`: lo mismo con palabras sencillas, casos reales y pausas para responder (5 videos).
 - `juego/`: «¿Sube o baja?», para practicar con empresas ficticias. Sirve la carpeta con `python3 -m http.server` y abre la página.
+- `asesor/`: «Axel, tu asesor», un chat que busca noticias y da su opinión según tu perfil. Solo contesta publicado como artefacto de claude.ai, con los permisos `sample` (con `webSearch`), `db`, `user`, `tts`, `dictation` y `ui`.
 
 Contenido educativo independiente, sin relación con GBM. No es asesoría financiera. Voz generada por computadora.
 
