@@ -357,7 +357,7 @@ local AMBIENTES = {
 	{ ClockTime = 0, FogColor = Color3.fromRGB(40, 5, 50), Ambient = Color3.fromRGB(120, 80, 140), OutdoorAmbient = Color3.fromRGB(105, 70, 125) },
 	{ ClockTime = 0, FogColor = Color3.fromRGB(6, 9, 14), Ambient = Color3.fromRGB(45, 50, 65), OutdoorAmbient = Color3.fromRGB(35, 42, 55), FogEnd = 260 },
 	{ ClockTime = 17.6, FogColor = Color3.fromRGB(80, 50, 30), Ambient = Color3.fromRGB(120, 105, 95), OutdoorAmbient = Color3.fromRGB(125, 105, 90) },
-	{ ClockTime = 12, FogColor = Color3.fromRGB(200, 200, 210), Ambient = Color3.fromRGB(130, 130, 140), OutdoorAmbient = Color3.fromRGB(135, 135, 145) },
+	{ ClockTime = 6, FogColor = Color3.fromRGB(45, 45, 58), Ambient = Color3.fromRGB(130, 130, 140), OutdoorAmbient = Color3.fromRGB(135, 135, 145) },
 }
 
 -- Estela de neón: premio por las reliquias del Mundo 2

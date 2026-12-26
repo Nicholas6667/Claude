@@ -69,7 +69,7 @@ return {
 		{ "EL GATO", "¡Corre y cambia de tamaño sin parar!" },
 		{ "¡Mundo 3 completado!", "Entra al portal para ir a: Laboratorio del Tiempo." },
 		-- Mundo 4
-		{ "Dos épocas", "Presiona Q para viajar entre pasado y futuro." },
+		{ "Dos épocas", "Presiona Q para viajar. Las siluetas muestran lo que hay en la otra época." },
 		{ "Muros del ayer", "Si hay un muro, prueba en otra época." },
 		{ "Puente partido", "Cada época tiene la mitad del puente." },
 		{ "Cambio en el aire", "Salta y viaja antes de caer." },

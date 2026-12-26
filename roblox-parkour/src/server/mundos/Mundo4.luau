@@ -8,15 +8,26 @@ return function(Kit, Config, mapa, z)
 	k.m.copiaX = F
 	local PAS, FUT = C(176, 134, 82), C(60, 90, 130)
 
+	-- Silueta transparente de lo que existe en la otra época, para no saltar a ciegas
+	local function fantasma(tam, x, dy, pz, color)
+		local p = k.caja("Fantasma", tam, x, dy, pz, color, Enum.Material.Neon, false)
+		p.Transparency = 0.8
+	end
+
 	-- Agrega placas en el pasado, en el futuro o en ambos
 	local function tramo(largo, pasado, futuro, o)
 		o = o or {}
 		if pasado then k.placa(k.z, largo, { color = PAS, material = Enum.Material.Wood, grosor = o.grosor }) end
 		if futuro then k.placa(k.z, largo, { x = F, color = FUT, grosor = o.grosor }) end
+		if pasado ~= futuro then
+			fantasma(Vector3.new(16, 0.4, largo), if pasado then F else 0, -0.2, k.z + largo / 2, if pasado then C(255, 190, 100) else C(90, 220, 255))
+		end
 		k.z += largo
 	end
 	local function muro(dz, x)
 		k.caja("Muro", Vector3.new(18, 24, 2), x, 12, k.z + dz, if x == 0 then C(120, 80, 50) else C(40, 60, 90))
+		-- Marca en el piso de la otra época: ahí hay un muro
+		fantasma(Vector3.new(16, 0.3, 2), F - x, 0.15, k.z + dz, if x == 0 then C(255, 190, 100) else C(90, 220, 255))
 	end
 	local function alterna(lista, largo, hueco)
 		for i = 1, #lista do
