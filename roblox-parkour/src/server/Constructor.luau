@@ -7,6 +7,7 @@ function Constructor.construir(Config)
 	carpeta.Name = "Mundo1"
 
 	local mapa = {
+		portales = {}, mundos = {},
 		carpeta = carpeta,
 		solidos = {}, bases = {}, lavas = {}, parpadeos = {}, barras = {},
 		rayos = {}, botones = {}, puertas = {}, reliquias = {}, jefe = {},
@@ -228,7 +229,7 @@ function Constructor.construir(Config)
 	local portal = pieza("Portal", Vector3.new(12, 14, 1), Vector3.new(0, y + 7, z - 4), Color3.fromRGB(60, 230, 255), Enum.Material.Neon)
 	portal.CanCollide = false
 	portal.Transparency = 0.3
-	mapa.portalZ = z - 6
+	mapa.portales[1] = z - 6
 	mapa.finZ = z
 
 	-- Decoración: columnas flotantes a los lados

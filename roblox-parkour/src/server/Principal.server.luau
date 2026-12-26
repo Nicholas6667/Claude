@@ -11,9 +11,18 @@ local Espejo = require(ReplicatedStorage:WaitForChild("Espejo"))
 local Mundo2 = require(script.Parent:WaitForChild("Mundo2"))
 
 local mapa = Constructor.construir(Config)
-Mundo2.construir(Config, Espejo, mapa, mapa.finZ + 120)
+local Kit = require(script.Parent:WaitForChild("Kit"))
+do
+	local z = Mundo2.construir(Config, Espejo, mapa, mapa.finZ + 120)
+	local mundos = script.Parent:WaitForChild("Mundos")
+	for n = 3, #Config.Mundos do
+		z = require(mundos:WaitForChild("Mundo" .. n))(Kit, Config, mapa, z + 120)
+	end
+end
+assert(#mapa.bases == #Config.Niveles, "Config.Niveles no coincide con los mundos")
 local m2 = mapa.m2
 for _, c in m2.cintas do c.parte.AssemblyLinearVelocity = c.velocidad end
+for _, c in mapa.mundos[7].cintas do c.parte.AssemblyLinearVelocity = c.velocidad end
 mapa.carpeta.Parent = workspace
 local carpetaEcos = Instance.new("Folder")
 carpetaEcos.Name = "Ecos"
@@ -31,6 +40,7 @@ local JEFE = 13 -- el Guardián
 local NIVEL_LLAVES, NIVEL_DRON = 24, 27
 local datos = {} -- datos de cada jugador
 local reloj = 0
+local motor -- se crea más abajo
 local jefe = { activo = false, z = 0, tiempo = 0, freno = 0 }
 
 ---------------------------------------------------------------- Guardado
@@ -104,12 +114,33 @@ local function contarReliquias(d, mundo)
 	return n, total
 end
 
+-- Llaves que tiene y llaves que pide su nivel
 local function contarLlaves(d)
+	local mundo = mundoDe(d.etapa)
+	local total = 0
+	if d.etapa == NIVEL_LLAVES then
+		total = #m2.llaves
+	elseif mapa.mundos[mundo] then
+		total = #(mapa.mundos[mundo].llaves[d.etapa] or {})
+	end
 	local n = 0
-	for i = 1, #m2.llaves do
+	for i = 1, total do
 		if d.llaves[i] then n += 1 end
 	end
-	return n
+	return n, total
+end
+
+-- Segundos o descargas que pide su nivel
+local function resistencia(d)
+	local mundo = mundoDe(d.etapa)
+	if d.etapa == NIVEL_DRON then return Config.OlasDron end
+	if mapa.mundos[mundo] and mapa.mundos[mundo].aguante[d.etapa] then return Config.Aguante end
+	return 0
+end
+
+local function puertaAbierta(d)
+	local n, total = contarLlaves(d)
+	return n >= total and d.olas >= resistencia(d)
 end
 
 local function avisar(jugador, mensaje)
@@ -119,7 +150,12 @@ local function avisar(jugador, mensaje)
 	estadoRemoto:FireClient(jugador, {
 		mundo = mundo, abierto = d.abierto, sumaY = m2.sumaY,
 		llaves = { d.llaves[1] == true, d.llaves[2] == true, d.llaves[3] == true }, olas = d.olas,
-		puertas = { PuertaLlaves = contarLlaves(d) == #m2.llaves, PuertaDron = d.olas >= Config.OlasDron },
+		resistencia = resistencia(d), viento = mundo == 3 and d.escala < 1, escala = d.escala,
+		puertas = {
+			PuertaLlaves = d.etapa == NIVEL_LLAVES and puertaAbierta(d),
+			PuertaDron = d.etapa == NIVEL_DRON and puertaAbierta(d),
+			["PuertaG" .. d.etapa] = puertaAbierta(d),
+		},
 		estela = contarReliquias(d, 2) == 3,
 		etapa = d.etapa, ecos = #d.ecos, muertes = d.muertes,
 		reliquias = contarReliquias(d, mundo), mejorTiempo = d.tiempos["m" .. mundo], mensaje = mensaje,
@@ -215,7 +251,9 @@ local function colocar(jugador)
 	local personaje = jugador.Character
 	if not d or not personaje then return end
 	local b = mapa.bases[d.etapa]
-	local destino = Vector3.new(0, b.y + 4, b.z0 + 7)
+	motor.ponerTamano(jugador, d, if mundoDe(d.etapa) == 3 then 1.6 else 1)
+	motor.quitarReflejo(d)
+	local destino = Vector3.new(0, b.y + (if d.escala > 1 then 6 else 4), b.z0 + 7)
 	personaje:PivotTo(CFrame.new(destino) * CFrame.Angles(0, math.pi, 0))
 	local raiz = personaje:FindFirstChild("HumanoidRootPart")
 	if raiz then raiz.AssemblyLinearVelocity = Vector3.zero end
@@ -226,7 +264,7 @@ end
 
 local function morir(jugador, d, pies, dejaEco)
 	d.muertes += 1
-	d.olas, d.enOla = 0, false
+	d.olas, d.enOla, d.aguanta = 0, false, 0
 	if dejaEco then crearEco(jugador, d, pies) end
 	colocar(jugador)
 	avisar(jugador)
@@ -235,14 +273,15 @@ end
 ---------------------------------------------------------------- Avance
 local function avanzar(jugador, d)
 	d.etapa += 1
-	d.llaves, d.olas = {}, 0
+	d.llaves, d.olas, d.aguanta = {}, 0, 0
+	motor.quitarReflejo(d)
 	borrarEcos(d)
 	local mundo, info = mundoDe(d.etapa)
 	d.avance["m" .. mundo] = d.etapa
 	local mensaje = "¡Punto de control!"
 	if d.etapa == info.fin then
 		d.victorias += 1
-		mensaje = if mundo == 1 then "¡Venciste al Guardián!" else "¡Apagaste al Dron!"
+		mensaje = "¡Terminaste el Mundo " .. mundo .. "!"
 		d.abierto = math.max(d.abierto, math.min(mundo + 1, #Config.Mundos))
 		if d.inicio then
 			local t = reloj - d.inicio
@@ -263,7 +302,7 @@ local function irAMundo(jugador, d, mundo, repetir)
 	if repetir or etapa >= info.fin then etapa = info.inicio end
 	d.etapa = etapa
 	d.avance["m" .. mundo] = etapa
-	d.llaves, d.olas = {}, 0
+	d.llaves, d.olas, d.aguanta = {}, 0, 0
 	d.inicio = if etapa == info.inicio then reloj else nil
 	borrarEcos(d)
 	colocar(jugador)
@@ -280,7 +319,8 @@ local function revisarMundo2(jugador, d, raiz, pies)
 	end
 	if math.abs(c.X) < 9 then
 		for _, r in m2.rojos do
-			if r.activo and c.Z > r.z0 - 0.4 and c.Z < r.z1 + 0.4 then
+			-- Si ya venciste al Dron, sus descargas no te dañan
+			if r.activo and not (r.jefe and d.olas >= Config.OlasDron) and c.Z > r.z0 - 0.4 and c.Z < r.z1 + 0.4 then
 				if (r.lado == "s" and abajo < m2.y + 0.4) or (r.lado == "t" and arriba > m2.y + m2.H - 0.4) then
 					morir(jugador, d, pies, false)
 					return
@@ -306,7 +346,7 @@ local function revisarMundo2(jugador, d, raiz, pies)
 	return c
 end
 
-local function revisarJugador(jugador, d)
+local function revisarJugador(jugador, d, dt)
 	local raiz, pies = cuerpo(jugador)
 	if not raiz then return end
 	if d.espera then
@@ -330,13 +370,16 @@ local function revisarJugador(jugador, d)
 		centro = revisarMundo2(jugador, d, raiz, pies)
 		if not centro then return end
 		x = centro.X
+	elseif mapa.mundos[mundo] then
+		if motor.revisar(jugador, d, mundo, raiz, pies, reloj, dt) then return end
+		if mapa.mundos[mundo].copiaX and x > 200 then x -= mapa.mundos[mundo].copiaX end
 	end
-	if d.etapa == Config.Mundos[1].fin and pies.Z > mapa.portalZ and math.abs(x) < 7 then
-		irAMundo(jugador, d, 2)
+	if d.etapa == info.fin and mundo < #Config.Mundos and pies.Z > mapa.portales[mundo] and math.abs(x) < 7 then
+		irAMundo(jugador, d, mundo + 1)
 		return
 	end
 	local sig = if d.etapa < info.fin then mapa.bases[d.etapa + 1] else nil
-	if (d.etapa == NIVEL_LLAVES and contarLlaves(d) < #m2.llaves) or (d.etapa == NIVEL_DRON and d.olas < Config.OlasDron) then sig = nil end
+	if not puertaAbierta(d) then sig = nil end
 	if sig and pies.Z > sig.z0 and pies.Z < sig.z1 and math.abs(x) < 11 and pies.Y > sig.y - 1 and pies.Y < sig.y + 9 then
 		avanzar(jugador, d)
 		return
@@ -374,11 +417,16 @@ local function revisarJugador(jugador, d)
 		if not d.reliquias[i] and r.mundo == mundo and (centro - r.posicion).Magnitude < 4.5 then
 			d.reliquias[i] = true
 			local n, total = contarReliquias(d, mundo)
-			local premio = if mundo == 1 then "¡Tus ecos ahora son de ORO!" else "¡Ganaste una estela de neón!"
+			local premio = if mundo == 1 then "¡Tus ecos ahora son de ORO!" elseif mundo == 2 then "¡Ganaste una estela de neón!" else "¡Todas las reliquias del Mundo " .. mundo .. "!"
 			avisar(jugador, if n == total then premio else "Reliquia " .. n .. " de " .. total)
 		end
 	end
 end
+
+motor = require(script.Parent:WaitForChild("Motor")).nuevo({
+	Config = Config, mapa = mapa, datos = datos, cuerpo = cuerpo, encima = encima,
+	morir = morir, avisar = avisar, contarLlaves = contarLlaves, reloj = function() return reloj end,
+})
 
 ---------------------------------------------------------------- Mecanismos
 local function moverMecanismos()
@@ -547,7 +595,7 @@ end
 ---------------------------------------------------------------- Jugadores
 local function alEntrar(jugador)
 	if datos[jugador] then return end
-	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, tiempos = {}, avance = {}, abierto = 1, llaves = {}, olas = 0, cargado = false, ultimaAccion = 0 }
+	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, tiempos = {}, avance = {}, abierto = 1, llaves = {}, olas = 0, escala = 1, cargado = false, ultimaAccion = 0 }
 	datos[jugador] = d
 	local marcas = Instance.new("Folder")
 	marcas.Name = "leaderstats"
@@ -571,14 +619,20 @@ local function alEntrar(jugador)
 		d.tiempos = guardado.tiempos or {}
 		d.avance = guardado.avance or {}
 		d.abierto = guardado.abierto or 1
+		for i, m in Config.Mundos do
+			if (d.avance["m" .. i] or 0) >= m.fin then d.abierto = math.max(d.abierto, math.min(i + 1, #Config.Mundos)) end
+		end
 		d.reliquias = guardado.reliquias or {}
 	end
+	-- Solo funciona dentro de Studio, por si se te olvida apagarlo
+	if Config.ProbarTodo and RunService:IsStudio() then d.abierto = #Config.Mundos end
 	local _, info = mundoDe(d.etapa)
 	if d.etapa == info.inicio then d.inicio = reloj end
 
 	local function alAparecer(personaje)
 		personaje:WaitForChild("HumanoidRootPart")
 		local humanoide = personaje:WaitForChild("Humanoid")
+		d.escala, d.cadera = 1, nil
 		humanoide.Died:Connect(function()
 			d.muertes += 1
 			local raiz = personaje:FindFirstChild("HumanoidRootPart")
@@ -597,6 +651,7 @@ local function alSalir(jugador)
 	local d = datos[jugador]
 	if not d then return end
 	guardar(jugador)
+	motor.quitarReflejo(d)
 	borrarEcos(d)
 	datos[jugador] = nil
 end
@@ -620,10 +675,11 @@ accionRemota.OnServerEvent:Connect(function(jugador, accion)
 		avisar(jugador)
 	elseif accion == "repetir" and d.etapa == info.fin then
 		irAMundo(jugador, d, mundo, true)
-	elseif accion == "mundo1" and mundo ~= 1 then
-		irAMundo(jugador, d, 1)
-	elseif accion == "mundo2" and mundo ~= 2 then
-		irAMundo(jugador, d, 2)
+	elseif type(accion) == "string" and accion:match("^mundo%d$") then
+		local otro = tonumber(accion:sub(6))
+		if otro ~= mundo then irAMundo(jugador, d, otro) end
+	else
+		motor.accion(jugador, d, mundo, accion)
 	end
 end)
 
@@ -633,8 +689,11 @@ RunService.Heartbeat:Connect(function(dt)
 	moverMecanismos()
 	moverJefe(dt)
 	moverCiudad(dt)
+	local ocupados = {}
+	for _, d in datos do ocupados[mundoDe(d.etapa)] = true end
+	motor.mover(reloj, dt, ocupados)
 	for jugador, d in datos do
-		revisarJugador(jugador, d)
+		revisarJugador(jugador, d, dt)
 	end
 end)
 

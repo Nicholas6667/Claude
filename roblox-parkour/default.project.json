@@ -53,6 +53,12 @@
       },
       "Espejo": {
         "$path": "src/shared/Espejo.luau"
+      },
+      "Linterna": {
+        "$path": "src/shared/Linterna.luau"
+      },
+      "Iman": {
+        "$path": "src/shared/Iman.luau"
       }
     },
     "ServerScriptService": {
@@ -64,6 +70,15 @@
       },
       "Mundo2": {
         "$path": "src/server/Mundo2.luau"
+      },
+      "Kit": {
+        "$path": "src/server/Kit.luau"
+      },
+      "Motor": {
+        "$path": "src/server/Motor.luau"
+      },
+      "Mundos": {
+        "$path": "src/server/mundos"
       }
     }
   }

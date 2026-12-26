@@ -38,18 +38,27 @@
         <string name="Name">Config</string>
         <string name="Source"><![CDATA[-- Aquí puedes cambiar el juego fácilmente.
 return {
+	ProbarTodo = true, -- true = todos los mundos abiertos en Studio, para probar
 	MaxEcos = 3, -- cuántas estatuas puede tener cada jugador
 	TamanoEco = Vector3.new(4.5, 5, 4.5),
 	VelocidadGuardian = 13.5, -- el jugador corre a 16
 	EsperaGuardian = 2, -- segundos de ventaja
 	FrenoPorEco = 2, -- segundos que cada estatua frena al Guardián
 
+	Aguante = 30, -- segundos que hay que sobrevivir en los jefes de arena
+	Pulso = 0.6, -- segundos entre golpes de la música del Mundo 5
 	OlasDron = 10, -- descargas que hay que aguantar contra el Dron
 
 	-- Qué puntos de control pertenecen a cada mundo
 	Mundos = {
 		{ nombre = "Templo de los Ecos", inicio = 1, fin = 14 },
 		{ nombre = "Ciudad al Revés", inicio = 15, fin = 28 },
+		{ nombre = "Casa Gigante", inicio = 29, fin = 42 },
+		{ nombre = "Laboratorio del Tiempo", inicio = 43, fin = 56 },
+		{ nombre = "Disco Infinita", inicio = 57, fin = 70 },
+		{ nombre = "Bosque de Sombras", inicio = 71, fin = 84 },
+		{ nombre = "Fábrica de Imanes", inicio = 85, fin = 98 },
+		{ nombre = "El Espejo", inicio = 99, fin = 112 },
 	},
 
 	Niveles = {
@@ -81,7 +90,97 @@ return {
 		{ "Losas del cielo", "Una voltereta por salto. No te detengas." },
 		{ "El examen", "Todo lo que aprendiste, seguido." },
 		{ "EL DRON", "Avisa en amarillo antes de quemar. ¡Voltea y aguanta!" },
-		{ "¡Mundo 2 completado!", "Próximo mundo: la Casa Gigante." },
+		{ "¡Mundo 2 completado!", "Entra al portal para ir a: Casa Gigante." },
+		-- Mundo 3
+		{ "Encógete", "Presiona Q para hacerte chiquito y cabe por el hueco." },
+		{ "Pasos de gigante", "Solo un gigante salta tan lejos." },
+		{ "El escalón", "Pasa chiquito, crece y sube." },
+		{ "Galletas", "Se rompen con el peso de un gigante." },
+		{ "El ventilador", "El aire solo levanta a los chiquitos." },
+		{ "Muro de bloques", "Un gigante los tira con solo acercarse." },
+		{ "Aspiradoras", "Esquívalas o sáltalas." },
+		{ "El zapato", "Pasa cuando esté arriba." },
+		{ "La cocina", "Cambia de tamaño a tiempo." },
+		{ "Tres llaves", "Una abajo, una arriba y una vigilada." },
+		{ "Torre de libros", "Sube, encógete, sube." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "EL GATO", "¡Corre y cambia de tamaño sin parar!" },
+		{ "¡Mundo 3 completado!", "Entra al portal para ir a: Laboratorio del Tiempo." },
+		-- Mundo 4
+		{ "Dos épocas", "Presiona Q para viajar entre pasado y futuro." },
+		{ "Muros del ayer", "Si hay un muro, prueba en otra época." },
+		{ "Puente partido", "Cada época tiene la mitad del puente." },
+		{ "Cambio en el aire", "Salta y viaja antes de caer." },
+		{ "Láseres viejos", "En el pasado hay láseres; en el futuro, muros." },
+		{ "Corriente alterna", "El piso quema por turnos en cada época." },
+		{ "Escalera temporal", "Sube cambiando de época en cada salto." },
+		{ "Engranajes", "Salta los brazos o viaja." },
+		{ "Pasillo de paradojas", "Muchos muros, poco tiempo." },
+		{ "Tres llaves", "Hay llaves en las dos épocas." },
+		{ "Contra el reloj", "Fíjate bien: a veces no hay que viajar." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "EL RELOJ", "Aguanta 30 segundos. En cada época gira al revés." },
+		{ "¡Mundo 4 completado!", "Entra al portal para ir a: Disco Infinita." },
+		-- Mundo 5
+		{ "Siente el ritmo", "Las losas aparecen con la música." },
+		{ "Impulso", "Salta y presiona Q en el aire." },
+		{ "Bocinas", "Súbete a la bocina para rebotar." },
+		{ "Ecualizador", "Sigue la ola sin alcanzarla." },
+		{ "Izquierda, derecha", "Cámbiate de lado con el ritmo." },
+		{ "Discos giratorios", "Salta los brazos." },
+		{ "Losas lejanas", "Salto más impulso." },
+		{ "Luces láser", "Cruza cuando se apaguen." },
+		{ "Rebote e impulso", "Rebota y usa el impulso arriba." },
+		{ "Tres llaves", "Una está muy arriba." },
+		{ "Solo de batería", "No pierdas el ritmo." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "EL DJ", "Aguanta 30 segundos. Lo amarillo se va a quemar." },
+		{ "¡Mundo 5 completado!", "Entra al portal para ir a: Bosque de Sombras." },
+		-- Mundo 6
+		{ "Enciende el camino", "Alumbra las hojas amarillas para que existan." },
+		{ "Camino falso", "Las rojas mienten." },
+		{ "Apaga la luz", "Las hojas moradas solo existen a oscuras (Q)." },
+		{ "Prende y apaga", "Amarilla con luz, morada sin luz." },
+		{ "Espectros", "Pasa por el lado contrario." },
+		{ "Troncos", "Con cuidado: es angosto." },
+		{ "Hongos", "Sube sin dejar de alumbrar." },
+		{ "Raíces", "Despiertan en orden." },
+		{ "Zigzag de sombras", "Mira bien el color." },
+		{ "Tres llaves", "Dos están fuera del camino." },
+		{ "Noche cerrada", "Luz, sombra y espectros." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "LA SOMBRA", "¡Corre! Si volteas y la alumbras, se detiene un momento." },
+		{ "¡Mundo 6 completado!", "Entra al portal para ir a: Fábrica de Imanes." },
+		-- Mundo 7
+		{ "Tu primer imán", "Presiona Q cerca de un imán azul." },
+		{ "De imán en imán", "Encadena dos sin tocar el piso." },
+		{ "Prensas", "Cruza cuando suban." },
+		{ "Hacia arriba", "Los imanes también te suben." },
+		{ "Banda contraria", "La banda te regresa. No te frenes." },
+		{ "Imanes con falla", "Se apagan. Espera a que brillen." },
+		{ "Sierras", "Pasa por el lado contrario." },
+		{ "Zigzag aéreo", "Cuatro imanes seguidos." },
+		{ "Línea de montaje", "Prensas y sierras sobre bandas." },
+		{ "Tres llaves", "Una está en el aire." },
+		{ "Vuelo largo", "Descansa poco." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "METAL FUNDIDO", "¡Sube con los imanes antes de que te alcance!" },
+		{ "¡Mundo 7 completado!", "Entra al portal para ir a: El Espejo." },
+		-- Mundo 8
+		{ "No te detengas", "Tu reflejo repite tus pasos 3 segundos después. No lo toques." },
+		{ "Ayúdate a ti mismo", "Pisa el botón y espera junto a la puerta: tu reflejo la abrirá." },
+		{ "Ida y vuelta", "No regreses por el mismo camino." },
+		{ "Blanco y negro", "Sin prisa, pero sin pausa." },
+		{ "El pozo", "Baja por la llave y presiona Q para cambiar de lugar con tu reflejo." },
+		{ "Doble puerta", "Confía en tu reflejo." },
+		{ "Marea", "Avanza con la ola." },
+		{ "La cuerda floja", "Angosto y sin descanso." },
+		{ "Péndulos", "Salta los brazos." },
+		{ "Tres llaves", "Planea tu ruta." },
+		{ "Escalera al cielo", "No mires atrás." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "TU REFLEJO", "Aguanta 30 segundos contra ti mismo." },
+		{ "¡Mundo 8 completado!", "¡Terminaste los 8 mundos! Eres leyenda." },
 	},
 }
 ]]></string>
@@ -112,12 +211,74 @@ return Espejo
 ]]></string>
       </Properties>
     </Item>
+    <Item class="ModuleScript" referent="5">
+      <Properties>
+        <string name="Name">Iman</string>
+        <string name="Source"><![CDATA[-- Mundo 7: a qué imán te jala el poder.
+local Iman = { Alcance = 45, Velocidad = 75, Llegada = 6, Lanza = 45, Sube = 30, TiempoLanza = 0.3 }
+
+function Iman.elegir(imanes, pos, mira, ultimo)
+	local mejor, cerca
+	for _, p in imanes do
+		local d = p.Position - pos
+		local lejos = d.Magnitude
+		-- Encendido, a tu alcance y no detrás de ti
+		if p ~= ultimo and p.Transparency < 0.6 and lejos < Iman.Alcance and d.X * mira.X + d.Z * mira.Z > -2 and (not cerca or lejos < cerca) then
+			mejor, cerca = p, lejos
+		end
+	end
+	return mejor
+end
+
+return Iman
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="6">
+      <Properties>
+        <string name="Name">Linterna</string>
+        <string name="Source"><![CDATA[-- Mundo 6: decide qué hojas son sólidas para ti según tu linterna.
+local Linterna = { Alcance = 42, Memoria = 2.5 }
+
+function Linterna.alumbra(pos, mira, objetivo)
+	local d = objetivo - pos
+	local lejos = d.Magnitude
+	return lejos < Linterna.Alcance and lejos > 0.1 and d:Dot(mira) / lejos > 0.77
+end
+
+-- "memoria" guarda cuándo se alumbró cada hoja por última vez
+function Linterna.actualizar(memoria, hojas, pos, mira, encendida, t)
+	for _, p in hojas do
+		if math.abs(p.Position.Z - pos.Z) < 90 then
+			local luz = encendida and Linterna.alumbra(pos, mira, p.Position)
+			if luz then memoria[p] = t end
+			if p.Name == "Solar" then
+				local queda = Linterna.Memoria - (t - (memoria[p] or -99))
+				p.CanCollide = queda > 0
+				p.Transparency = if queda <= 0 then 0.93 elseif queda < 0.8 then 0.55 else 0
+			elseif p.Name == "Nocturna" then
+				-- Tarda en volver: no basta con dejar de mirarla al llegar
+				local oscura = t - (memoria[p] or -99) > 0.8
+				p.CanCollide = oscura
+				p.Transparency = if oscura then 0.1 else 0.9
+			else
+				p.CanCollide = false
+				p.Transparency = if luz then 0.4 else 0.93
+			end
+		end
+	end
+end
+
+return Linterna
+]]></string>
+      </Properties>
+    </Item>
   </Item>
-  <Item class="ServerScriptService" referent="5">
+  <Item class="ServerScriptService" referent="7">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="ModuleScript" referent="6">
+    <Item class="ModuleScript" referent="8">
       <Properties>
         <string name="Name">Constructor</string>
         <string name="Source"><![CDATA[-- Construye el Mundo 1. El camino avanza hacia +Z.
@@ -129,6 +290,7 @@ function Constructor.construir(Config)
 	carpeta.Name = "Mundo1"
 
 	local mapa = {
+		portales = {}, mundos = {},
 		carpeta = carpeta,
 		solidos = {}, bases = {}, lavas = {}, parpadeos = {}, barras = {},
 		rayos = {}, botones = {}, puertas = {}, reliquias = {}, jefe = {},
@@ -350,7 +512,7 @@ function Constructor.construir(Config)
 	local portal = pieza("Portal", Vector3.new(12, 14, 1), Vector3.new(0, y + 7, z - 4), Color3.fromRGB(60, 230, 255), Enum.Material.Neon)
 	portal.CanCollide = false
 	portal.Transparency = 0.3
-	mapa.portalZ = z - 6
+	mapa.portales[1] = z - 6
 	mapa.finZ = z
 
 	-- Decoración: columnas flotantes a los lados
@@ -374,7 +536,446 @@ return Constructor
 ]]></string>
       </Properties>
     </Item>
-    <Item class="ModuleScript" referent="7">
+    <Item class="ModuleScript" referent="9">
+      <Properties>
+        <string name="Name">Kit</string>
+        <string name="Source"><![CDATA[-- Piezas que comparten los mundos 3 al 8. "k.z" y "k.y" son el cursor de construcción.
+local Kit = {}
+
+local neon = Enum.Material.Neon
+local ROJO = Color3.fromRGB(255, 40, 50)
+
+function Kit.nuevo(Config, mapa, numero, z, tema)
+	local carpeta = Instance.new("Folder")
+	carpeta.Name = "Mundo" .. numero
+	carpeta.Parent = mapa.carpeta
+	local info = Config.Mundos[numero]
+	local m = {
+		carpeta = carpeta, peligros = {}, visibles = {}, llaves = {}, aguante = {}, techos = {},
+		fragiles = {}, rompibles = {}, viento = {}, cintas = {}, botones = {}, puertas = {}, copiaX = nil,
+	}
+	mapa.mundos[numero] = m
+	local k = { z = z, y = mapa.bases[#mapa.bases].y, m = m, tema = tema }
+
+	-- Pieza en posición absoluta en Z y relativa a la altura actual
+	function k.caja(nombre, tam, x, dy, pz, color, material, choca)
+		local p = Instance.new("Part")
+		p.Name = nombre
+		p.Anchored = true
+		p.Size = tam
+		p.CFrame = CFrame.new(x, k.y + dy, pz)
+		p.Color = color
+		p.Material = material or tema.material
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.CanCollide = choca ~= false
+		p.Parent = carpeta
+		return p
+	end
+
+	-- Placa de piso en el cursor, sin avanzar
+	function k.placa(pz, largo, o)
+		o = o or {}
+		return k.caja(o.nombre or "Piso", Vector3.new(o.ancho or 16, o.grosor or 2, largo), o.x or 0, (o.dy or 0) - (o.grosor or 2) / 2, pz + largo / 2, o.color or tema.piso, o.material)
+	end
+	function k.piso(largo, o)
+		local p = k.placa(k.z, largo, o)
+		k.z += largo
+		return p
+	end
+	function k.hueco(largo) k.z += largo end
+	-- Sube el nivel: la siguiente placa tiene cara completa hacia abajo
+	function k.subir(alto, largo)
+		k.y += alto
+		return k.piso(largo, { grosor = alto + 2 })
+	end
+
+	-- mover(t, parte) devuelve (activo, aviso). Sin "mover" siempre quema.
+	function k.peligro(parte, mover)
+		parte.CanCollide = false
+		table.insert(m.peligros, { parte = parte, mover = mover, activo = true })
+		return parte
+	end
+	function k.visible(parte, prueba)
+		table.insert(m.visibles, { parte = parte, prueba = prueba })
+	end
+	-- Zona de piso que se prende por turnos
+	function k.quema(pz, largo, prueba, o)
+		o = o or {}
+		return k.peligro(k.caja("Rojo", Vector3.new(o.ancho or 15, 0.4, largo), o.x or 0, 0.2, pz + largo / 2, ROJO, neon), prueba)
+	end
+	-- Objeto que va y viene de lado a lado
+	function k.barredora(pz, tam, amplitud, ritmo, fase, color)
+		local cy = k.y + tam.Y / 2
+		local p = k.caja("Barredora", tam, 0, tam.Y / 2, pz, color or ROJO, neon)
+		k.peligro(p, function(t, parte)
+			parte.CFrame = CFrame.new(math.sin(t * ritmo + fase) * amplitud, cy, pz)
+			return true
+		end)
+	end
+	-- Cae cada "periodo" segundos: arriba 60%, abajo 15%
+	function k.prensa(pz, tam, periodo, fase, color)
+		local base = k.y + tam.Y / 2
+		local p = k.caja("Prensa", tam, 0, tam.Y / 2 + 16, pz, color or tema.acento)
+		k.peligro(p, function(t, parte)
+			local f = ((t + fase) % periodo) / periodo
+			local alto = if f < 0.6 then 16 elseif f < 0.7 then 16 * (0.7 - f) / 0.1 elseif f < 0.85 then 0 else 16 * (f - 0.85) / 0.15
+			parte.CFrame = CFrame.new(0, base + alto, pz)
+			return true
+		end)
+	end
+	-- Brazo que gira alrededor de un punto
+	function k.brazo(pz, tam, ritmo, fase, x)
+		x = x or 0
+		local cy = k.y + tam.Y / 2
+		local p = k.caja("Brazo", tam, x, tam.Y / 2, pz, ROJO, neon)
+		k.peligro(p, function(t, parte)
+			parte.CFrame = CFrame.new(x, cy, pz) * CFrame.Angles(0, t * ritmo + fase, 0)
+			return true
+		end)
+	end
+	-- Cortina de láser que se prende y apaga
+	function k.cortina(pz, prueba, x)
+		return k.peligro(k.caja("Cortina", Vector3.new(16, 16, 0.8), x or 0, 8, pz, ROJO, neon), prueba)
+	end
+
+	function k.llave(x, dy, dz)
+		local etapa = #mapa.bases
+		m.llaves[etapa] = m.llaves[etapa] or {}
+		local lista = m.llaves[etapa]
+		local pos = Vector3.new(x, k.y + dy, k.z + dz)
+		k.caja("LlaveG" .. etapa .. "_" .. (#lista + 1), Vector3.new(2, 2, 2), x, dy, pos.Z, Color3.fromRGB(255, 220, 60), neon, false)
+		table.insert(lista, pos)
+		return pos
+	end
+	-- Muro que cada jugador abre solo para sí mismo (con llaves o aguantando)
+	function k.puertaPropia(dz, ancho, x)
+		return k.caja("PuertaG" .. #mapa.bases, Vector3.new(ancho or 24, 30, 2), x or 0, 15, k.z + dz, Color3.fromRGB(120, 60, 200), neon)
+	end
+	function k.aguanta(z0, z1)
+		m.aguante[#mapa.bases] = { z0 = z0, z1 = z1 }
+	end
+	function k.reliquia(x, dy, dz)
+		local pos = Vector3.new(x, k.y + dy, k.z + dz)
+		local p = k.caja("Reliquia", Vector3.new(3, 3, 3), x, dy, pos.Z, Color3.fromRGB(255, 210, 70), neon, false)
+		p.Shape = Enum.PartType.Ball
+		table.insert(mapa.reliquias, { parte = p, posicion = pos, mundo = numero })
+	end
+
+	function k.base()
+		local i = #mapa.bases + 1
+		local n = i - info.inicio + 1
+		for _, dx in if m.copiaX then { 0, m.copiaX } else { 0 } do
+			k.placa(k.z, 14, { nombre = "Base", ancho = 20, x = dx, color = tema.base })
+			local luz = k.caja("Luz" .. i, Vector3.new(20, 0.2, 1), dx, 0.1, k.z + 1, Color3.fromRGB(110, 110, 130), neon, false)
+			for _, l in { -1, 1 } do
+				k.caja("Poste", Vector3.new(1, 12, 1), dx + 9.5 * l, 6, k.z + 1, tema.acento, neon)
+			end
+			local cartel = Instance.new("BillboardGui")
+			cartel.Size = UDim2.fromScale(16, 3)
+			cartel.StudsOffsetWorldSpace = Vector3.new(0, 14, 0)
+			cartel.MaxDistance = 140
+			cartel.Parent = luz
+			local t = Instance.new("TextLabel")
+			t.Size = UDim2.fromScale(1, 1)
+			t.BackgroundTransparency = 1
+			t.TextScaled = true
+			t.Font = Enum.Font.FredokaOne
+			t.TextColor3 = tema.texto
+			t.TextStrokeTransparency = 0.3
+			t.Text = (if n <= 12 then n .. ". " else "") .. Config.Niveles[i][1]
+			t.Parent = cartel
+		end
+		table.insert(mapa.bases, { z0 = k.z, z1 = k.z + 14, y = k.y })
+		k.z += 14
+	end
+
+	-- Meta con portal al siguiente mundo
+	function k.meta()
+		k.base()
+		for _, dx in if m.copiaX then { 0, m.copiaX } else { 0 } do
+			k.placa(k.z, 20, { ancho = 30, x = dx })
+			k.caja("Portal", Vector3.new(12, 14, 1), dx, 7, k.z + 16, tema.acento, neon, false).Transparency = 0.3
+		end
+		mapa.portales[numero] = k.z + 14
+		k.z += 20
+	end
+
+	-- Persecución: "partes" son {parte, x, dy, dz}. eje "Z" persigue; eje "Y" sube.
+	function k.caza(z0, z1, velocidad, partes, eje)
+		m.caza = {
+			etapa = #mapa.bases, z0 = z0, z1 = z1, velocidad = velocidad, partes = partes, eje = eje or "Z",
+			y = k.y, activo = false, pos = 0, tiempo = 0, freno = 0,
+		}
+		local reja = k.caja("Reja", Vector3.new(30, 26, 1), 0, 13, z0, ROJO, neon, false)
+		reja.Transparency = 1
+		m.caza.reja = reja
+	end
+	return k
+end
+
+return Kit
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="10">
+      <Properties>
+        <string name="Name">Motor</string>
+        <string name="Source"><![CDATA[-- Reglas comunes de los mundos 3 al 8 y lo especial de cada uno.
+local Motor = {}
+
+local AVISO, ROJO = Color3.fromRGB(255, 220, 60), Color3.fromRGB(255, 40, 50)
+local RETRASO = 3 -- segundos de ventaja sobre tu reflejo
+
+function Motor.nuevo(ctx)
+	local Config, mapa, datos = ctx.Config, ctx.mapa, ctx.datos
+	local M = {}
+	local carpetaSombras = Instance.new("Folder")
+	carpetaSombras.Name = "Reflejos"
+	carpetaSombras.Parent = workspace
+
+	---------------------------------------------------- Tamaño (mundo 3)
+	function M.ponerTamano(jugador, d, e)
+		local personaje = jugador.Character
+		local h = personaje and personaje:FindFirstChildOfClass("Humanoid")
+		if not h or d.escala == e then return end
+		d.cadera = d.cadera or h.HipHeight
+		local ok, err = pcall(function() personaje:ScaleTo(e) end)
+		if not ok then warn("No se pudo cambiar el tamaño:", err) return end
+		h.HipHeight = d.cadera * e
+		h.WalkSpeed = if e > 1 then 22 else 16
+		h.JumpHeight = if e > 1 then 13 elseif e < 1 then 5.5 else 7.2
+		d.escala = e
+	end
+
+	local function cambiarTamano(jugador, d)
+		local raiz, pies = ctx.cuerpo(jugador)
+		if not raiz then return end
+		if d.escala > 1 then
+			M.ponerTamano(jugador, d, 0.4)
+			ctx.avisar(jugador)
+			return
+		end
+		for _, t in mapa.mundos[3].techos do
+			local c, s = t.Position, t.Size / 2
+			if math.abs(pies.X - c.X) < s.X + 1.7 and math.abs(pies.Z - c.Z) < s.Z + 1.7 and pies.Y + 8.2 > c.Y - s.Y and pies.Y < c.Y + s.Y then
+				ctx.avisar(jugador, "Aquí no cabes gigante")
+				return
+			end
+		end
+		-- Sube la raíz para que las piernas no queden dentro del piso
+		raiz.CFrame = raiz.CFrame + Vector3.new(0, 3.7, 0)
+		M.ponerTamano(jugador, d, 1.6)
+		ctx.avisar(jugador)
+	end
+
+	---------------------------------------------------- Reflejo (mundo 8)
+	function M.quitarReflejo(d)
+		d.historia = nil
+		if d.reflejo then
+			d.reflejo:Destroy()
+			d.reflejo = nil
+		end
+	end
+
+	local function moverReflejo(jugador, d, raiz, pies, t)
+		local b = mapa.bases[d.etapa]
+		if pies.Z < b.z1 + 1 then
+			M.quitarReflejo(d)
+			return
+		end
+		d.historia = d.historia or {}
+		table.insert(d.historia, { t = t, pos = raiz.Position })
+		while d.historia[2] and d.historia[2].t <= t - RETRASO do table.remove(d.historia, 1) end
+		local viejo = d.historia[1]
+		if viejo.t > t - RETRASO then return end
+		if not d.reflejo then
+			local p = Instance.new("Part")
+			p.Name = "Reflejo"
+			p.Anchored = true
+			p.CanCollide = false
+			p.Size = Vector3.new(3, 5, 2)
+			p.Color = Color3.fromRGB(10, 10, 14)
+			p.Material = Enum.Material.Neon
+			p.Transparency = 0.25
+			p.Parent = carpetaSombras
+			d.reflejo = p
+		end
+		d.reflejo.CFrame = CFrame.new(viejo.pos)
+		local dif = raiz.Position - viejo.pos
+		return math.abs(dif.X) < 2 and math.abs(dif.Z) < 1.8 and math.abs(dif.Y) < 4.5
+	end
+
+	---------------------------------------------------- Acciones del jugador
+	function M.accion(jugador, d, mundo, accion)
+		if mundo == 3 and accion == "tamano" then
+			cambiarTamano(jugador, d)
+		elseif mundo == 8 and accion == "cambio" then
+			local personaje = jugador.Character
+			if d.reflejo and personaje then
+				local destino = d.reflejo.Position
+				M.quitarReflejo(d)
+				personaje:PivotTo(CFrame.new(destino) * CFrame.Angles(0, math.pi, 0))
+			else
+				ctx.avisar(jugador, "Tu reflejo todavía no aparece")
+			end
+		elseif mundo == 6 and accion == "alumbrar" then
+			local c = mapa.mundos[6].caza
+			local raiz, pies = ctx.cuerpo(jugador)
+			if raiz and c.activo and d.etapa == c.etapa and pies.Z - c.pos < 45 and ctx.reloj() > (c.descanso or 0) then
+				c.freno, c.descanso = 1.5, ctx.reloj() + 5
+				ctx.avisar(jugador, "¡La Sombra se detuvo!")
+			end
+		end
+	end
+
+	---------------------------------------------------- Mover el mundo
+	local function moverCaza(m, dt)
+		local c = m.caza
+		local dentro = false
+		for jugador, d in datos do
+			if d.etapa == c.etapa and not d.espera then
+				local raiz, pies = ctx.cuerpo(jugador)
+				if raiz and pies.Z > c.z0 + 2 and pies.Z < c.z1 + 1 then dentro = true end
+			end
+		end
+		if dentro and not c.activo then
+			c.activo, c.tiempo, c.freno, c.descanso = true, 0, 0, 0
+			c.pos = if c.eje == "Y" then c.y + c.pos0 else c.z0 - 8
+		elseif not dentro then
+			c.activo = false
+		end
+		c.tiempo += dt
+		if c.activo and c.tiempo > Config.EsperaGuardian then
+			if c.freno > 0 then c.freno -= dt else c.pos += c.velocidad * dt end
+		end
+		local cerrada = c.activo and c.tiempo > 3
+		c.reja.CanCollide = cerrada
+		c.reja.Transparency = if cerrada then 0.5 else 1
+		for _, p in c.partes do
+			p[1].Transparency = if c.activo then 0 else 1
+			p[1].CFrame = if c.eje == "Y" then CFrame.new(p[2], c.pos + p[3], c.z0 + p[4]) else CFrame.new(p[2], c.y + p[3], c.pos + p[4])
+		end
+	end
+
+	function M.mover(t, dt, ocupados)
+		for n, m in mapa.mundos do
+			-- Los mundos vacíos descansan
+			if not ocupados[n] then continue end
+			for _, p in m.peligros do
+				if p.mover then
+					local activo, aviso = p.mover(t, p.parte)
+					local modo = if activo then 2 elseif aviso then 1 else 0
+					p.activo = activo
+					if modo ~= p.modo then
+						p.modo = modo
+						if p.parte.Name == "Rojo" or p.parte.Name == "Cortina" then
+							p.parte.Transparency = if activo then 0.1 elseif aviso then 0.5 else 1
+							p.parte.Color = if activo then ROJO else AVISO
+						end
+					end
+				end
+			end
+			for _, v in m.visibles do
+				local si, aviso = v.prueba(t)
+				local modo = if not si then 0 elseif aviso then 1 else 2
+				if modo ~= v.modo then
+					v.modo = modo
+					if v.parte.Name ~= "Iman" then v.parte.CanCollide = si end
+					v.parte.Transparency = if not si then 0.9 elseif aviso then 0.5 else 0
+				end
+			end
+			for _, lista in { m.fragiles, m.rompibles } do
+				for _, f in lista do
+					if f.roto and t > f.vuelve then
+						f.roto = false
+						f.parte.CanCollide = true
+						f.parte.Transparency = 0
+					end
+				end
+			end
+			for _, p in m.puertas do
+				local abierta = t < p.boton.hasta
+				p.parte.CanCollide = not abierta
+				p.parte.Transparency = if abierta then 0.9 else 0.2
+			end
+			if m.caza then moverCaza(m, dt) end
+		end
+	end
+
+	local function romper(f, t, segundos)
+		f.roto, f.vuelve = true, t + segundos
+		f.parte.CanCollide = false
+		f.parte.Transparency = 0.9
+	end
+
+	---------------------------------------------------- Revisar a un jugador. Devuelve true si murió
+	function M.revisar(jugador, d, mundo, raiz, pies, t, dt)
+		local m = mapa.mundos[mundo]
+		local e = d.escala
+		local centro = pies + Vector3.new(0, 2.5 * e, 0)
+		-- Al vencer la arena, el jefe ya no te daña
+		local vencida = m.aguante[d.etapa] ~= nil and d.olas >= Config.Aguante
+		for _, p in m.peligros do
+			local parte = p.parte
+			if p.activo and not vencida and math.abs(parte.Position.Z - centro.Z) < 50 then
+				local l, s = parte.CFrame:PointToObjectSpace(centro), parte.Size / 2
+				if math.abs(l.X) < s.X + 0.7 * e and math.abs(l.Y) < s.Y + 2.4 * e and math.abs(l.Z) < s.Z + 0.7 * e then
+					ctx.morir(jugador, d, pies, false)
+					return true
+				end
+			end
+		end
+		local c = m.caza
+		if c and c.activo and d.etapa == c.etapa and pies.Z > c.z0 then
+			if (if c.eje == "Y" then pies.Y < c.pos + 0.5 else pies.Z < c.pos + 2) then
+				ctx.morir(jugador, d, pies, false)
+				return true
+			end
+		end
+		if e > 1 then
+			for _, f in m.fragiles do
+				if not f.roto and ctx.encima(f.parte, pies, 0.5) and math.abs(pies.Y - f.parte.Position.Y - 0.5) < 1 then romper(f, t, 3) end
+			end
+			for _, f in m.rompibles do
+				if not f.roto and math.abs(pies.Z - f.parte.Position.Z) < 5 and math.abs(pies.Y + 9 - f.parte.Position.Y) < 6 then romper(f, t, 8) end
+			end
+		end
+		for _, b in m.botones do
+			local pisado = ctx.encima(b.parte, pies, 0) and math.abs(pies.Y - b.parte.Position.Y) < 1.5
+			local r = d.reflejo
+			if r and ctx.encima(b.parte, r.Position, 0) and math.abs(r.Position.Y - 3 - b.parte.Position.Y) < 2 then pisado = true end
+			if pisado then b.hasta = t + 1.5 end
+		end
+		if m.sombra and moverReflejo(jugador, d, raiz, pies, t) and not vencida then
+			ctx.morir(jugador, d, pies, false)
+			return true
+		end
+		for i, pos in m.llaves[d.etapa] or {} do
+			if not d.llaves[i] and (raiz.Position - pos).Magnitude < 5 then
+				d.llaves[i] = true
+				local n, total = ctx.contarLlaves(d)
+				ctx.avisar(jugador, if n == total then "¡Puerta abierta!" else "Llave " .. n .. " de " .. total)
+			end
+		end
+		local a = m.aguante[d.etapa]
+		if a and d.olas < Config.Aguante and pies.Z > a.z0 and pies.Z < a.z1 then
+			d.aguanta = (d.aguanta or 0) + dt
+			if math.floor(d.aguanta) > d.olas then
+				d.olas = math.floor(d.aguanta)
+				ctx.avisar(jugador, if d.olas >= Config.Aguante then "¡Lo lograste! ¡Sal!" else nil)
+			end
+		end
+		return false
+	end
+	return M
+end
+
+return Motor
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="11">
       <Properties>
         <string name="Name">Mundo2</string>
         <string name="Source"><![CDATA[-- Construye el Mundo 2: Ciudad al Revés. Todo se crea dos veces (normal y volteado).
@@ -626,6 +1227,8 @@ function Mundo2.construir(Config, Espejo, mapa, z)
 	-- 14. Meta
 	base()
 	tramo(24, true, true)
+	for _, p in par("Portal", Vector3.new(12, 14, 1), Vector3.new(0, y + 7, z - 4), CIAN, neon, false) do p.Transparency = 0.3 end
+	mapa.portales[2] = z - 6
 
 	-- Rascacielos de adorno
 	local azar = Random.new(11)
@@ -647,7 +1250,706 @@ return Mundo2
 ]]></string>
       </Properties>
     </Item>
-    <Item class="Script" referent="8">
+    <Item class="Folder" referent="12">
+      <Properties>
+        <string name="Name">Mundos</string>
+      </Properties>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Mundo3</string>
+          <string name="Source"><![CDATA[-- Mundo 3: Casa Gigante. Cambias entre chiquito (0.4) y gigante (1.6).
+return function(Kit, Config, mapa, z)
+	local C = Color3.fromRGB
+	local k = Kit.nuevo(Config, mapa, 3, z, {
+		piso = C(196, 140, 84), base = C(230, 90, 80), acento = C(80, 170, 240), texto = C(255, 240, 200), material = Enum.Material.WoodPlanks,
+	})
+	local m = k.m
+	local COLORES = { C(240, 80, 80), C(80, 160, 240), C(250, 200, 60), C(100, 200, 110) }
+	local plastico = Enum.Material.SmoothPlastic
+
+	-- Hueco de 3 studs de alto: solo cabe el chiquito
+	local function tunel(largo)
+		local medio = k.z + largo / 2
+		table.insert(m.techos, k.caja("Mueble", Vector3.new(16, 22, largo), 0, 14, medio, C(150, 95, 60)))
+		for _, l in { -1, 1 } do
+			k.caja("Mueble", Vector3.new(5, 3, largo), 5.5 * l, 1.5, medio, C(150, 95, 60))
+		end
+		k.piso(largo)
+	end
+	local function galletas(n)
+		for _ = 1, n do
+			k.hueco(4)
+			local p = k.piso(6, { ancho = 9, nombre = "Galleta", color = C(222, 170, 100), material = Enum.Material.Sand, grosor = 1 })
+			table.insert(m.fragiles, { parte = p, vuelve = 0 })
+		end
+		k.hueco(4)
+	end
+	local function bloques(dz)
+		for i = 0, 3 do
+			local p = k.caja("Bloque", Vector3.new(4, 18, 3), -6 + i * 4, 9, k.z + dz, COLORES[i + 1], plastico)
+			table.insert(m.rompibles, { parte = p, vuelve = 0 })
+		end
+	end
+	-- Columna de aire: levanta solo al chiquito
+	local function ventilador(largo, alto)
+		local p = k.caja("Viento", Vector3.new(14, alto + 14, largo), 0, (alto + 14) / 2 - 12, k.z + largo / 2, C(200, 240, 255), Enum.Material.ForceField, false)
+		p.Transparency = 0.7
+		table.insert(m.viento, { z0 = k.z - 1, z1 = k.z + largo + 1, y = k.y + alto })
+		k.hueco(largo)
+	end
+	local GRIS = C(90, 90, 105)
+
+	k.base() -- 1 Encógete
+	k.piso(10) tunel(16) k.piso(10)
+	k.base() -- 2 Pasos de gigante
+	k.piso(8) k.hueco(13) k.piso(12) k.hueco(13) k.piso(12)
+	k.base() -- 3 Escalón
+	k.piso(12) tunel(12) k.piso(14) k.subir(10, 12)
+	k.base() -- 4 Galletas
+	k.reliquia(0, 17, 4)
+	k.piso(8) galletas(6) k.piso(8)
+	k.base() -- 5 Ventilador
+	k.piso(8) ventilador(26, 14) k.y += 10 k.piso(14)
+	k.base() -- 6 Muro de bloques
+	k.piso(14) bloques(0) k.piso(14) tunel(12) k.piso(16) bloques(0) k.piso(10)
+	k.base() -- 7 Aspiradoras
+	for i = 1, 4 do k.barredora(k.z + i * 14, Vector3.new(6, 4, 5), 5, 0.9 + i * 0.12, i * 2, GRIS) end
+	k.piso(68)
+	k.base() -- 8 El zapato
+	for i = 1, 4 do k.prensa(k.z + i * 15, Vector3.new(15, 12, 8), 3.2, i * 0.9, COLORES[i]) end
+	k.reliquia(6, 17, 66)
+	k.piso(72)
+	k.base() -- 9 La cocina
+	k.piso(8) k.hueco(13) k.piso(12) galletas(3) k.piso(10) ventilador(22, 12) k.y += 8 k.piso(14)
+	k.base() -- 10 Tres llaves
+	k.llave(0, 1.5, 18)
+	k.piso(10) tunel(16) k.piso(4)
+	k.llave(5, 19, 10)
+	k.llave(-6, 2, 24)
+	k.barredora(k.z + 24, Vector3.new(5, 4, 5), 5, 1.2, 0, GRIS)
+	k.puertaPropia(34)
+	k.piso(42)
+	k.base() -- 11 Torre de libros
+	k.piso(12)
+	for i = 1, 3 do
+		k.subir(10, 14)
+		if i < 3 then tunel(8) k.piso(12) end
+	end
+	k.base() -- 12 El examen
+	k.reliquia(0, 1.5, 20)
+	k.piso(10) tunel(12) k.piso(12) k.hueco(13) k.piso(14) bloques(0) k.piso(12) galletas(3) k.piso(10)
+	k.prensa(k.z + 8, Vector3.new(15, 12, 8), 3, 0, COLORES[1])
+	k.piso(20) ventilador(20, 12) k.y += 8 k.piso(12)
+	k.base() -- 13 El gato
+	local z0 = k.z
+	k.piso(12)
+	for _ = 1, 4 do
+		tunel(10) k.piso(12) k.hueco(13) k.piso(16) bloques(0) k.piso(12)
+	end
+	local gato = C(245, 150, 60)
+	local ojo = C(120, 255, 90)
+	k.caza(z0, k.z, 11, {
+		{ k.caja("Gato", Vector3.new(16, 14, 16), 0, 9, z0, gato, Enum.Material.Fabric, false), 0, 9, -8 },
+		{ k.caja("Gato", Vector3.new(4, 5, 3), -5, 18, z0, gato, Enum.Material.Fabric, false), -5, 18, -3 },
+		{ k.caja("Gato", Vector3.new(4, 5, 3), 5, 18, z0, gato, Enum.Material.Fabric, false), 5, 18, -3 },
+		{ k.caja("Gato", Vector3.new(3, 3, 1), -4, 12, z0, ojo, Enum.Material.Neon, false), -4, 12, 0.5 },
+		{ k.caja("Gato", Vector3.new(3, 3, 1), 4, 12, z0, ojo, Enum.Material.Neon, false), 4, 12, 0.5 },
+	})
+	k.meta()
+
+	-- Juguetes gigantes de adorno
+	local azar = Random.new(3)
+	for dz = z, k.z, 40 do
+		for _, l in { -1, 1 } do
+			local t = azar:NextNumber(14, 30)
+			k.caja("Juguete", Vector3.new(t, t, t), l * azar:NextNumber(48, 75), azar:NextNumber(-70, -10), dz, COLORES[math.floor(azar:NextNumber(1, 4.99))], plastico)
+		end
+	end
+	return k.z
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">Mundo4</string>
+          <string name="Source"><![CDATA[-- Mundo 4: Laboratorio del Tiempo. El pasado está en X = 0 y el futuro en X = 400.
+return function(Kit, Config, mapa, z)
+	local C = Color3.fromRGB
+	local k = Kit.nuevo(Config, mapa, 4, z, {
+		piso = C(170, 130, 80), base = C(90, 100, 120), acento = C(90, 255, 220), texto = C(170, 255, 235), material = Enum.Material.Metal,
+	})
+	local F = 400
+	k.m.copiaX = F
+	local PAS, FUT = C(176, 134, 82), C(60, 90, 130)
+
+	-- Agrega placas en el pasado, en el futuro o en ambos
+	local function tramo(largo, pasado, futuro, o)
+		o = o or {}
+		if pasado then k.placa(k.z, largo, { color = PAS, material = Enum.Material.Wood, grosor = o.grosor }) end
+		if futuro then k.placa(k.z, largo, { x = F, color = FUT, grosor = o.grosor }) end
+		k.z += largo
+	end
+	local function muro(dz, x)
+		k.caja("Muro", Vector3.new(18, 24, 2), x, 12, k.z + dz, if x == 0 then C(120, 80, 50) else C(40, 60, 90))
+	end
+	local function alterna(lista, largo, hueco)
+		for i = 1, #lista do
+			k.hueco(hueco)
+			local c = lista:sub(i, i)
+			tramo(largo, c == "p", c == "f")
+		end
+		k.hueco(hueco)
+	end
+	local function turno(fase)
+		return function(t)
+			t = (t + fase) % 4
+			return t > 0.8 and t < 2.3, t <= 0.8
+		end
+	end
+	local function pulso(fase)
+		return function(t) return (t + fase) % 2.4 < 1.2 end
+	end
+
+	k.base() -- 1 Dos épocas
+	tramo(12, true, true) tramo(24, false, true) tramo(14, true, true)
+	k.base() -- 2 Muros del ayer
+	for i = 1, 5 do muro(i * 13, if i % 2 == 1 then 0 else F) end
+	tramo(76, true, true)
+	k.base() -- 3 Puente partido
+	tramo(8, true, true) alterna("fpfpfp", 11, 0) tramo(8, true, true)
+	k.base() -- 4 Cambio en el aire
+	tramo(8, true, true) alterna("fpfpf", 9, 6) tramo(10, true, true)
+	k.base() -- 5 Láseres viejos
+	k.reliquia(0, 17, 6)
+	for _, dz in { 12, 32, 52 } do k.cortina(k.z + dz, pulso(dz)) end
+	for _, dz in { 22, 42 } do muro(dz, F) end
+	k.placa(k.z + 1, 4, { x = F, dy = 6, color = FUT })
+	tramo(62, true, true)
+	k.base() -- 6 Corriente alterna
+	k.quema(k.z + 6, 60, turno(0))
+	k.quema(k.z + 6, 60, turno(2), { x = F })
+	tramo(72, true, true)
+	k.base() -- 7 Escalera temporal
+	tramo(10, true, true)
+	for i = 1, 7 do
+		k.hueco(3)
+		k.y += 5.5
+		tramo(9, i % 2 == 0, i % 2 == 1)
+	end
+	k.hueco(3)
+	tramo(10, true, true)
+	k.base() -- 8 Engranajes
+	for i = 1, 4 do
+		k.brazo(k.z + i * 15, Vector3.new(15, 2.5, 1.5), 1.6, i)
+		k.brazo(k.z + i * 15, Vector3.new(15, 2.5, 1.5), -1.6, i + 1.5, F)
+	end
+	tramo(76, true, true)
+	k.base() -- 9 Pasillo de paradojas
+	for i = 1, 7 do muro(i * 11, if i % 2 == 1 then 0 else F) end
+	k.cortina(k.z + 27.5, pulso(0), F) k.cortina(k.z + 49.5, pulso(1), F)
+	tramo(88, true, true)
+	k.base() -- 10 Tres llaves
+	k.llave(0, 3, 20) k.llave(F, 3, 32) k.llave(0, 3, 44)
+	muro(14, 0) muro(26, F) muro(26, 0) muro(38, 0)
+	-- El muro 26 tapa ambas épocas: se rodea por la pasarela del futuro
+	k.placa(k.z + 20, 14, { x = F + 14, ancho = 12, color = FUT })
+	k.puertaPropia(54) k.puertaPropia(54, 24, F)
+	k.reliquia(14, 3, 27)
+	k.placa(k.z + 20, 14, { x = 14, ancho = 12, color = PAS })
+	tramo(62, true, true)
+	k.base() -- 11 Contra el reloj
+	tramo(8, true, true) alterna("ffpfppfpf", 8, 6) tramo(10, true, true)
+	k.base() -- 12 El examen
+	muro(12, 0) muro(24, F)
+	tramo(32, true, true) alterna("pfp", 9, 6) tramo(10, true, true)
+	k.quema(k.z + 2, 32, turno(0)) k.quema(k.z + 2, 32, turno(2), { x = F })
+	tramo(38, true, true)
+	k.cortina(k.z + 8, pulso(0)) muro(8, F)
+	k.reliquia(0, 10, 14)
+	tramo(18, true, true)
+	k.base() -- 13 El reloj
+	tramo(10, true, true)
+	local z0 = k.z
+	for _, x in { 0, F } do
+		k.placa(k.z, 36, { x = x, ancho = 36, color = if x == 0 then PAS else FUT })
+		k.brazo(k.z + 18, Vector3.new(51, 9, 1.5), if x == 0 then 1.5 else -1.5, 0, x)
+		k.caja("Eje", Vector3.new(4, 14, 4), x, 7, k.z + 18, C(255, 210, 90), Enum.Material.Neon)
+	end
+	k.aguanta(z0, z0 + 36)
+	k.z += 36
+	k.puertaPropia(9) k.puertaPropia(9, 24, F)
+	tramo(16, true, true)
+	k.meta()
+
+	local azar = Random.new(4)
+	for dz = z, k.z, 36 do
+		for _, l in { -1, 1 } do
+			local alto = azar:NextNumber(40, 90)
+			local x = l * azar:NextNumber(48, 70)
+			k.caja("Pilar", Vector3.new(8, alto, 8), x, -20, dz, C(110, 80, 50), Enum.Material.Brick)
+			k.caja("Tubo", Vector3.new(6, alto, 6), F + x, -20, dz, C(60, 220, 230), Enum.Material.Neon).Transparency = 0.4
+		end
+	end
+	return k.z
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">Mundo5</string>
+          <string name="Source"><![CDATA[-- Mundo 5: Disco Infinita. Todo va al ritmo de Config.Pulso y tienes un impulso.
+return function(Kit, Config, mapa, z)
+	local C = Color3.fromRGB
+	local k = Kit.nuevo(Config, mapa, 5, z, {
+		piso = C(45, 30, 70), base = C(80, 40, 130), acento = C(255, 80, 220), texto = C(255, 180, 250), material = Enum.Material.SmoothPlastic,
+	})
+	local P = Config.Pulso
+	local neon = Enum.Material.Neon
+	local LUCES = { C(255, 80, 200), C(80, 220, 255), C(255, 220, 70), C(120, 255, 130) }
+	k.m.bocinas = {}
+
+	-- Losas que existen 5 de cada 8 pulsos, la mitad desfasadas
+	local function losas(n, largo, hueco)
+		for i = 1, n do
+			k.hueco(hueco)
+			local p = k.piso(largo, { ancho = 10, color = LUCES[i % 4 + 1], material = neon, nombre = "Losa" })
+			local fase = (i % 2) * 4
+			k.visible(p, function(t)
+				local b = (t / P + fase) % 8
+				return b < 5, b > 4
+			end)
+		end
+		k.hueco(hueco)
+	end
+	-- Franjas que se prenden en ola
+	local function ola(n)
+		for i = 1, n do
+			k.quema(k.z, 6, function(t)
+				local b = (t / P - i) % 6
+				return b >= 1 and b < 2.5, b < 1
+			end)
+			k.piso(6)
+		end
+	end
+	-- Mitad izquierda y mitad derecha se turnan
+	local function mitades(largo)
+		for l = 0, 1 do
+			k.quema(k.z, largo, function(t)
+				local b = (t / P + l * 4) % 8
+				return b >= 1.5 and b < 4, b < 1.5
+			end, { ancho = 8, x = l * 8 - 4 })
+		end
+		k.piso(largo)
+	end
+	local function bocina(dz, fuerza, x)
+		local p = k.caja("Bocina", Vector3.new(7, 0.6, 7), x or 0, 0.3, k.z + dz, LUCES[2], neon, false)
+		table.insert(k.m.bocinas, { parte = p, fuerza = fuerza or 95 })
+	end
+	local function cortina(dz, fase)
+		k.cortina(k.z + dz, function(t)
+			local b = (t / P + fase) % 4
+			return b < 2, b > 3
+		end)
+	end
+
+	k.base() -- 1 Siente el ritmo
+	k.piso(6) losas(4, 9, 5) k.piso(8)
+	k.base() -- 2 Impulso
+	k.piso(10) k.hueco(19) k.piso(14) k.hueco(19) k.piso(12)
+	k.base() -- 3 Bocinas
+	bocina(8) k.piso(14) k.subir(16, 16) bocina(-6) k.subir(16, 14)
+	k.base() -- 4 Ecualizador
+	k.piso(6) ola(10) k.piso(6)
+	k.base() -- 5 Izquierda, derecha
+	k.piso(6) mitades(56) k.piso(6)
+	k.base() -- 6 Discos giratorios
+	for i = 1, 4 do k.brazo(k.z + i * 14, Vector3.new(15, 2, 1.5), if i % 2 == 0 then 1.7 else -1.7, i) end
+	k.piso(70)
+	k.base() -- 7 Losas lejanas
+	k.piso(8) losas(3, 12, 14) k.piso(10)
+	k.base() -- 8 Luces láser
+	for i = 1, 5 do cortina(i * 11, i) end
+	k.reliquia(0, 25, 62)
+	bocina(62)
+	k.piso(70)
+	k.base() -- 9 Rebote e impulso
+	bocina(9) k.piso(12) k.hueco(24) k.piso(14)
+	k.base() -- 10 Tres llaves
+	k.llave(0, 24, 10) bocina(10)
+	k.llave(-5, 3, 30) k.llave(5, 3, 44)
+	k.brazo(k.z + 37, Vector3.new(15, 2, 1.5), 1.8, 0)
+	k.puertaPropia(56)
+	k.piso(64)
+	k.base() -- 11 Solo de batería
+	k.piso(6) ola(5) k.piso(6) mitades(28) k.piso(6) losas(3, 9, 5) k.piso(8)
+	k.reliquia(0, 10, -34)
+	k.base() -- 12 El examen
+	k.piso(10) k.hueco(19) k.piso(12) cortina(6, 0) k.piso(12) ola(5) bocina(8) k.piso(12) k.subir(16, 12) losas(2, 10, 12) k.piso(12)
+	k.reliquia(0, 25, -6) bocina(-6)
+	k.base() -- 13 El DJ
+	k.piso(6, { ancho = 42 })
+	local z0 = k.z
+	for f = 0, 2 do
+		for c = 0, 2 do
+			k.quema(z0 + f * 14, 14, function(t)
+				-- Cada 5 pulsos cambian las casillas seguras: una por fila
+				local n = math.floor(t / (P * 5))
+				local b = (t / P) % 5
+				local segura = ((n * 7 + math.floor(n / 3)) + f * (n % 2 + 1)) % 3
+				if c == segura then return false end
+				return b > 2.6 and b < 4.2, b <= 2.6
+			end, { ancho = 14, x = c * 14 - 14 })
+		end
+	end
+	k.placa(z0, 42, { ancho = 42 })
+	k.caja("DJ", Vector3.new(12, 8, 6), 0, 22, z0 + 46, LUCES[1], neon, false)
+	k.aguanta(z0, z0 + 42)
+	k.z += 42
+	k.puertaPropia(1, 42)
+	k.piso(12)
+	k.meta()
+
+	local azar = Random.new(5)
+	for dz = z, k.z, 30 do
+		for _, l in { -1, 1 } do
+			for b = 0, 2 do
+				local alto = azar:NextNumber(20, 80)
+				k.caja("Barra", Vector3.new(5, alto, 5), l * (46 + b * 8), alto / 2 - 50, dz, LUCES[b + 1], neon)
+			end
+		end
+	end
+	return k.z
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">Mundo6</string>
+          <string name="Source"><![CDATA[-- Mundo 6: Bosque de Sombras.
+-- "Solar" solo es sólida si tu linterna la alumbra; "Nocturna" solo si NO la alumbra. Eso lo decide tu cliente.
+return function(Kit, Config, mapa, z)
+	local C = Color3.fromRGB
+	local k = Kit.nuevo(Config, mapa, 6, z, {
+		piso = C(50, 62, 48), base = C(70, 60, 50), acento = C(255, 200, 90), texto = C(255, 225, 150), material = Enum.Material.Grass,
+	})
+	local neon = Enum.Material.Neon
+
+	local function hoja(letra, pz, largo, o)
+		o = o or {}
+		return k.placa(pz, largo, {
+			x = o.x, dy = o.dy, ancho = o.ancho or 10, grosor = 1, material = neon,
+			nombre = if letra == "s" then "Solar" elseif letra == "n" then "Nocturna" else "Falsa",
+			color = if letra == "s" then C(255, 220, 110) elseif letra == "n" then C(110, 90, 255) else C(160, 40, 40),
+		})
+	end
+	-- Fila de hojas: s = solar, n = nocturna. xs = desvío a los lados
+	local function fila(letras, largo, hueco, xs)
+		for i = 1, #letras do
+			k.hueco(hueco)
+			hoja(letras:sub(i, i), k.z, largo, { x = if xs then xs * (if i % 2 == 0 then 1 else -1) else 0 })
+			k.z += largo
+		end
+		k.hueco(hueco)
+	end
+	local function espectro(dz, ritmo, fase)
+		k.barredora(k.z + dz, Vector3.new(5, 7, 4), 5.5, ritmo, fase, C(120, 60, 200))
+	end
+	-- Raíces que despiertan por turnos
+	local function raices(n)
+		for i = 1, n do
+			k.quema(k.z, 7, function(t)
+				local b = (t - i * 0.7) % 3.5
+				return b >= 0.6 and b < 1.4, b < 0.6
+			end)
+			k.piso(7)
+		end
+	end
+
+	k.base() -- 1 Enciende el camino
+	k.piso(8) fila("ssss", 9, 5) k.piso(8)
+	k.base() -- 2 Camino falso
+	k.piso(8)
+	for i = 1, 5 do
+		k.hueco(5)
+		local lado = if i == 1 or i == 4 or i == 5 then -5 else 5
+		hoja("s", k.z, 9, { x = lado, ancho = 8 })
+		hoja("f", k.z, 9, { x = -lado, ancho = 8 })
+		k.z += 9
+	end
+	k.hueco(5) k.piso(8)
+	k.base() -- 3 Apaga la luz
+	k.piso(8) fila("nnnn", 9, 5) k.piso(8)
+	k.base() -- 4 Prende y apaga
+	k.piso(8) fila("snsnsn", 10, 4) k.piso(8)
+	k.base() -- 5 Espectros
+	k.reliquia(0, 9, 7)
+	for i = 1, 5 do espectro(i * 12, 0.9 + i * 0.1, i * 2.1) end
+	k.piso(72)
+	k.base() -- 6 Troncos
+	k.piso(8) k.placa(k.z, 24, { ancho = 3, color = C(110, 75, 45), material = Enum.Material.Wood }) k.z += 24
+	k.piso(8)
+	for i = 1, 3 do hoja(if i == 2 then "n" else "s", k.z, 9, { ancho = 4 }) k.z += 9 end
+	k.piso(8)
+	k.base() -- 7 Hongos
+	k.piso(8)
+	for i = 1, 6 do
+		k.hueco(3) k.y += 5
+		hoja("s", k.z, 9, { x = if i % 2 == 0 then 2 else -2 }) k.z += 9
+	end
+	k.hueco(3) k.piso(10)
+	k.base() -- 8 Raíces
+	k.piso(6) raices(9) k.piso(6)
+	k.base() -- 9 Zigzag de sombras
+	k.piso(8) fila("snnssn", 10, 3, 3.5) k.piso(8)
+	k.base() -- 10 Tres llaves
+	k.llave(-17, 3, 12) k.llave(17, 3, 28) k.llave(0, 3, 44)
+	hoja("s", k.z + 8, 9, { x = -14, ancho = 14 })
+	hoja("n", k.z + 24, 9, { x = 14, ancho = 14 })
+	espectro(38, 1.2, 0)
+	k.puertaPropia(52)
+	k.piso(60)
+	k.reliquia(0, 9, 12)
+	k.base() -- 11 Noche cerrada
+	k.piso(8) fila("ssnn", 10, 4) espectro(9, 1.2, 0) k.piso(18) fila("nsns", 10, 4) k.piso(8)
+	k.base() -- 12 El examen
+	k.piso(6) raices(4) k.piso(6) fila("sn", 10, 4) espectro(9, 1.3, 1) k.piso(18)
+	k.y += 5 k.hueco(3) hoja("s", k.z, 9) k.z += 9 k.y += 5 k.hueco(3) k.piso(12) fila("ns", 10, 4) k.piso(8)
+	k.reliquia(0, 9, -3)
+	k.base() -- 13 La Sombra
+	local z0 = k.z
+	k.piso(16)
+	for i = 1, 6 do
+		fila(if i % 3 == 0 then "ss" else "s", 11, 4)
+		k.piso(18)
+	end
+	local negro, blanco = C(8, 5, 15), C(255, 250, 220)
+	k.caza(z0, k.z, 11.5, {
+		{ k.caja("Sombra", Vector3.new(26, 26, 5), 0, 13, z0, negro, neon, false), 0, 13, -3 },
+		{ k.caja("Sombra", Vector3.new(4, 5, 1), -6, 18, z0, blanco, neon, false), -6, 18, 0 },
+		{ k.caja("Sombra", Vector3.new(4, 5, 1), 6, 18, z0, blanco, neon, false), 6, 18, 0 },
+	})
+	k.m.caza.luz = true -- alumbrarla la frena
+	k.meta()
+
+	local azar = Random.new(6)
+	for dz = z, k.z, 22 do
+		for _, l in { -1, 1 } do
+			local x, alto = l * azar:NextNumber(34, 62), azar:NextNumber(70, 110)
+			k.caja("Arbol", Vector3.new(5, alto, 5), x, alto / 2 - 60, dz, C(45, 32, 28), Enum.Material.Wood)
+			k.caja("Copa", Vector3.new(20, 12, 20), x, alto - 60, dz, C(25, 45, 35), Enum.Material.Grass)
+		end
+	end
+	return k.z
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="17">
+        <Properties>
+          <string name="Name">Mundo7</string>
+          <string name="Source"><![CDATA[-- Mundo 7: Fábrica de Imanes. Q te jala al imán más cercano y te lanza.
+return function(Kit, Config, mapa, z)
+	local C = Color3.fromRGB
+	local k = Kit.nuevo(Config, mapa, 7, z, {
+		piso = C(100, 102, 112), base = C(200, 140, 40), acento = C(255, 170, 40), texto = C(255, 215, 130), material = Enum.Material.DiamondPlate,
+	})
+	local neon = Enum.Material.Neon
+	k.m.imanes = {}
+	local function iman(x, dy, dz, prueba)
+		local p = k.caja("Iman", Vector3.new(4, 4, 4), x, dy, k.z + dz, C(60, 140, 255), neon, false)
+		p.Shape = Enum.PartType.Ball
+		table.insert(k.m.imanes, p)
+		if prueba then k.visible(p, prueba) end
+	end
+	local function sierra(dz, ritmo, fase)
+		k.barredora(k.z + dz, Vector3.new(6, 5, 1.5), 5, ritmo, fase, C(220, 225, 235))
+	end
+	local function cinta(largo, velocidad)
+		local p = k.piso(largo, { color = if velocidad < 0 then C(150, 80, 40) else C(60, 130, 80), nombre = "Cinta" })
+		table.insert(k.m.cintas, { parte = p, velocidad = Vector3.new(0, 0, velocidad) })
+	end
+	local function prensas(n, paso)
+		for i = 1, n do k.prensa(k.z + i * paso, Vector3.new(15, 12, 7), 3, i * 0.8) end
+	end
+
+	k.base() -- 1 Tu primer imán
+	k.piso(10) iman(0, 14, 18) k.hueco(32) k.piso(14)
+	k.base() -- 2 De imán en imán
+	k.piso(10) iman(0, 14, 18) iman(0, 14, 44) k.hueco(58) k.piso(14)
+	k.base() -- 3 Prensas
+	prensas(4, 14) k.piso(70)
+	k.base() -- 4 Hacia arriba
+	k.piso(12) iman(0, 28, 8) k.hueco(12) k.y += 20 k.piso(16) iman(0, 28, 8) k.hueco(12) k.y += 20 k.piso(14)
+	k.base() -- 5 Banda contraria
+	k.piso(6) sierra(14, 1.1, 0) sierra(34, 1.3, 2) cinta(48, -7) k.piso(8)
+	k.base() -- 6 Imanes con falla
+	local function falla(fase) return function(t) local b = (t + fase) % 3.4 return b < 2.4, b > 1.9 end end
+	k.piso(10) iman(0, 14, 18, falla(0)) k.hueco(32) k.piso(14) iman(0, 14, 18, falla(1)) k.hueco(32) k.piso(12)
+	k.base() -- 7 Sierras
+	k.reliquia(0, 10, 6)
+	for i = 1, 5 do sierra(i * 12, 1 + i * 0.1, i * 1.9) end
+	k.piso(72)
+	k.base() -- 8 Zigzag aéreo
+	k.piso(10) iman(-8, 14, 18) iman(8, 14, 40) iman(-8, 14, 62) iman(0, 14, 84) k.hueco(98) k.piso(16, { ancho = 24 })
+	k.base() -- 9 Línea de montaje
+	k.piso(6) prensas(3, 14) cinta(52, 5) k.piso(8) sierra(12, 1.3, 0) cinta(24, -7) k.piso(8)
+	k.base() -- 10 Tres llaves
+	k.piso(10) k.llave(0, 14, 18) iman(0, 14, 18) k.hueco(32) k.llave(-6, 3, 8) k.llave(6, 3, 20) sierra(14, 1.2, 0)
+	k.puertaPropia(28) k.piso(36)
+	k.base() -- 11 Vuelo largo
+	k.piso(10)
+	for i = 1, 4 do iman(0, 14, 18) k.hueco(32) k.piso(9, { ancho = 10 }) end
+	k.reliquia(0, 10, -4)
+	k.piso(6)
+	k.base() -- 12 El examen
+	prensas(2, 13) k.piso(38) iman(0, 14, 18, falla(0)) k.hueco(32) sierra(12, 1.3, 0) k.piso(24) iman(0, 28, 8) k.hueco(12) k.y += 20
+	k.reliquia(0, 10, 8)
+	k.piso(16) iman(0, 14, 18) iman(0, 14, 44) k.hueco(58) k.piso(14)
+	k.base() -- 13 Metal fundido: sube antes de que te alcance
+	local z0, y0 = k.z, k.y
+	k.piso(16)
+	local largo = 16 + 8 * 28
+	local metal = k.caja("Metal", Vector3.new(60, 2, largo), 0, -30, z0 + largo / 2, C(255, 110, 20), neon, false)
+	k.caza(z0, z0 + largo, 6, { { metal, 0, -1, largo / 2 } }, "Y")
+	k.m.caza.pos0 = -30
+	for i = 1, 8 do
+		iman(0, 28, 8) k.hueco(12) k.y += 20
+		k.piso(16)
+	end
+	k.meta()
+
+	local azar = Random.new(7)
+	for dz = z, k.z, 34 do
+		for _, l in { -1, 1 } do
+			local alto = azar:NextNumber(60, 130)
+			-- Las chimeneas siguen la altura del camino
+			local suelo = y0
+			for _, b in mapa.bases do if b.z0 <= dz then suelo = b.y end end
+			k.caja("Chimenea", Vector3.new(9, alto, 9), l * azar:NextNumber(46, 70), suelo - k.y - 10, dz, C(80, 60, 55), Enum.Material.Brick)
+		end
+	end
+	return k.z
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="18">
+        <Properties>
+          <string name="Name">Mundo8</string>
+          <string name="Source"><![CDATA[-- Mundo 8: El Espejo. Tu reflejo repite tus pasos 3 segundos después y quema.
+return function(Kit, Config, mapa, z)
+	local C = Color3.fromRGB
+	local k = Kit.nuevo(Config, mapa, 8, z, {
+		piso = C(235, 235, 240), base = C(30, 30, 36), acento = C(255, 255, 255), texto = C(255, 255, 255), material = Enum.Material.SmoothPlastic,
+	})
+	local m = k.m
+	m.sombra = true
+	local NEGRO = C(28, 28, 34)
+
+	-- El botón abre la puerta 1.5 s: tu reflejo tiene que pisarlo mientras tú esperas adelante
+	local function puertaReflejo(dzBoton, dzPuerta)
+		local b = { parte = k.caja("Boton", Vector3.new(16, 0.4, 6), 0, 0.2, k.z + dzBoton, C(255, 200, 60), Enum.Material.Neon, false), hasta = 0 }
+		table.insert(m.botones, b)
+		table.insert(m.puertas, { parte = k.caja("PuertaReflejo", Vector3.new(24, 28, 2), 0, 14, k.z + dzPuerta, C(120, 120, 140), Enum.Material.Neon), boton = b })
+	end
+	local function alternas(n, largo, hueco)
+		for i = 1, n do
+			k.hueco(hueco)
+			local p = k.piso(largo, { ancho = 10, color = if i % 2 == 0 then NEGRO else nil })
+			local fase = (i % 2) * 2
+			k.visible(p, function(t) local b = (t + fase) % 4 return b < 2.7, b > 2.1 end)
+		end
+		k.hueco(hueco)
+	end
+	local function ola(n)
+		for i = 1, n do
+			k.quema(k.z, 7, function(t)
+				local b = (t - i * 0.6) % 3.6
+				return b >= 0.6 and b < 1.4, b < 0.6
+			end)
+			k.piso(7)
+		end
+	end
+
+	k.base() -- 1 No te detengas
+	k.piso(12) for _ = 1, 4 do k.hueco(6) k.piso(12) end
+	k.base() -- 2 Ayúdate a ti mismo
+	puertaReflejo(10, 42) k.piso(52)
+	k.base() -- 3 Ida y vuelta
+	k.piso(16) k.llave(-24, 3, 8) k.llave(24, 3, 24) k.puertaPropia(34, 64) k.piso(44, { ancho = 60 })
+	k.base() -- 4 Blanco y negro
+	k.piso(8) alternas(5, 9, 5) k.piso(8)
+	k.base() -- 5 El pozo: baja por la llave y cambia de lugar con tu reflejo
+	k.piso(10) k.llave(0, -13, 12)
+	k.placa(k.z, 20, { dy = -16, x = 0, color = NEGRO })
+	k.placa(k.z, 24, { x = -14, ancho = 10 })
+	k.z += 24
+	k.placa(k.z - 24, 24, { x = 14, ancho = 10 })
+	k.puertaPropia(14, 44) k.piso(24, { ancho = 40 })
+	k.base() -- 6 Doble puerta
+	puertaReflejo(10, 42) puertaReflejo(54, 86) k.piso(96)
+	k.base() -- 7 Marea
+	k.piso(6) ola(9) k.piso(6)
+	k.base() -- 8 La cuerda floja
+	k.reliquia(0, 10, 6)
+	k.piso(10)
+	for i = 1, 4 do
+		local x = if i % 2 == 1 then -6 else 6
+		k.placa(k.z, 16, { x = x, ancho = 3.5, color = NEGRO })
+		k.placa(k.z + 14, 4, { x = 0, ancho = 16 })
+		k.z += 18
+	end
+	k.piso(10)
+	k.base() -- 9 Péndulos
+	for i = 1, 4 do k.brazo(k.z + i * 15, Vector3.new(15, 2.5, 1.5), if i % 2 == 0 then 1.5 else -1.5, i) end
+	k.piso(74)
+	k.base() -- 10 Tres llaves
+	k.llave(-24, 3, 12) k.llave(24, 3, 12) k.llave(0, 3, 36)
+	k.brazo(k.z + 28, Vector3.new(30, 2.5, 1.5), 1.2, 0)
+	k.puertaPropia(48, 64) k.piso(56, { ancho = 60 })
+	k.reliquia(0, 10, -4)
+	k.base() -- 11 Escalera al cielo
+	k.piso(8)
+	for i = 1, 8 do
+		k.hueco(3) k.y += 5.5
+		local p = k.piso(9, { ancho = 10, color = if i % 2 == 0 then NEGRO else nil })
+		if i % 3 == 0 then k.visible(p, function(t) local b = t % 4 return b < 2.9, b > 2.2 end) end
+	end
+	k.hueco(3) k.piso(8)
+	k.base() -- 12 El examen
+	puertaReflejo(10, 42) k.piso(50) alternas(3, 9, 5) k.piso(8) ola(5)
+	k.brazo(k.z + 10, Vector3.new(15, 2.5, 1.5), 1.6, 0) k.piso(20)
+	k.reliquia(0, 10, -4)
+	k.base() -- 13 Tu reflejo
+	k.piso(12)
+	local z0 = k.z
+	k.placa(z0, 44, { ancho = 44 })
+	k.brazo(z0 + 22, Vector3.new(60, 2.5, 1.5), -0.9, 0)
+	k.aguanta(z0, z0 + 44)
+	k.z += 44
+	k.puertaPropia(13, 44)
+	k.piso(18)
+	k.meta()
+
+	local azar = Random.new(8)
+	for dz = z, k.z, 34 do
+		for _, l in { -1, 1 } do
+			local t = azar:NextNumber(8, 22)
+			local suelo = 0
+			for _, b in mapa.bases do if b.z0 <= dz then suelo = b.y end end
+			k.caja("Cubo", Vector3.new(t, t, t), l * azar:NextNumber(46, 72), suelo - k.y + azar:NextNumber(-30, 40), dz, if azar:NextNumber(0, 1) < 0.5 then NEGRO else C(245, 245, 250), Enum.Material.Glass)
+		end
+	end
+	return k.z
+end
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Script" referent="19">
       <Properties>
         <string name="Name">Principal</string>
         <token name="RunContext">0</token>
@@ -664,9 +1966,18 @@ local Espejo = require(ReplicatedStorage:WaitForChild("Espejo"))
 local Mundo2 = require(script.Parent:WaitForChild("Mundo2"))
 
 local mapa = Constructor.construir(Config)
-Mundo2.construir(Config, Espejo, mapa, mapa.finZ + 120)
+local Kit = require(script.Parent:WaitForChild("Kit"))
+do
+	local z = Mundo2.construir(Config, Espejo, mapa, mapa.finZ + 120)
+	local mundos = script.Parent:WaitForChild("Mundos")
+	for n = 3, #Config.Mundos do
+		z = require(mundos:WaitForChild("Mundo" .. n))(Kit, Config, mapa, z + 120)
+	end
+end
+assert(#mapa.bases == #Config.Niveles, "Config.Niveles no coincide con los mundos")
 local m2 = mapa.m2
 for _, c in m2.cintas do c.parte.AssemblyLinearVelocity = c.velocidad end
+for _, c in mapa.mundos[7].cintas do c.parte.AssemblyLinearVelocity = c.velocidad end
 mapa.carpeta.Parent = workspace
 local carpetaEcos = Instance.new("Folder")
 carpetaEcos.Name = "Ecos"
@@ -684,6 +1995,7 @@ local JEFE = 13 -- el Guardián
 local NIVEL_LLAVES, NIVEL_DRON = 24, 27
 local datos = {} -- datos de cada jugador
 local reloj = 0
+local motor -- se crea más abajo
 local jefe = { activo = false, z = 0, tiempo = 0, freno = 0 }
 
 ---------------------------------------------------------------- Guardado
@@ -757,12 +2069,33 @@ local function contarReliquias(d, mundo)
 	return n, total
 end
 
+-- Llaves que tiene y llaves que pide su nivel
 local function contarLlaves(d)
+	local mundo = mundoDe(d.etapa)
+	local total = 0
+	if d.etapa == NIVEL_LLAVES then
+		total = #m2.llaves
+	elseif mapa.mundos[mundo] then
+		total = #(mapa.mundos[mundo].llaves[d.etapa] or {})
+	end
 	local n = 0
-	for i = 1, #m2.llaves do
+	for i = 1, total do
 		if d.llaves[i] then n += 1 end
 	end
-	return n
+	return n, total
+end
+
+-- Segundos o descargas que pide su nivel
+local function resistencia(d)
+	local mundo = mundoDe(d.etapa)
+	if d.etapa == NIVEL_DRON then return Config.OlasDron end
+	if mapa.mundos[mundo] and mapa.mundos[mundo].aguante[d.etapa] then return Config.Aguante end
+	return 0
+end
+
+local function puertaAbierta(d)
+	local n, total = contarLlaves(d)
+	return n >= total and d.olas >= resistencia(d)
 end
 
 local function avisar(jugador, mensaje)
@@ -772,7 +2105,12 @@ local function avisar(jugador, mensaje)
 	estadoRemoto:FireClient(jugador, {
 		mundo = mundo, abierto = d.abierto, sumaY = m2.sumaY,
 		llaves = { d.llaves[1] == true, d.llaves[2] == true, d.llaves[3] == true }, olas = d.olas,
-		puertas = { PuertaLlaves = contarLlaves(d) == #m2.llaves, PuertaDron = d.olas >= Config.OlasDron },
+		resistencia = resistencia(d), viento = mundo == 3 and d.escala < 1, escala = d.escala,
+		puertas = {
+			PuertaLlaves = d.etapa == NIVEL_LLAVES and puertaAbierta(d),
+			PuertaDron = d.etapa == NIVEL_DRON and puertaAbierta(d),
+			["PuertaG" .. d.etapa] = puertaAbierta(d),
+		},
 		estela = contarReliquias(d, 2) == 3,
 		etapa = d.etapa, ecos = #d.ecos, muertes = d.muertes,
 		reliquias = contarReliquias(d, mundo), mejorTiempo = d.tiempos["m" .. mundo], mensaje = mensaje,
@@ -868,7 +2206,9 @@ local function colocar(jugador)
 	local personaje = jugador.Character
 	if not d or not personaje then return end
 	local b = mapa.bases[d.etapa]
-	local destino = Vector3.new(0, b.y + 4, b.z0 + 7)
+	motor.ponerTamano(jugador, d, if mundoDe(d.etapa) == 3 then 1.6 else 1)
+	motor.quitarReflejo(d)
+	local destino = Vector3.new(0, b.y + (if d.escala > 1 then 6 else 4), b.z0 + 7)
 	personaje:PivotTo(CFrame.new(destino) * CFrame.Angles(0, math.pi, 0))
 	local raiz = personaje:FindFirstChild("HumanoidRootPart")
 	if raiz then raiz.AssemblyLinearVelocity = Vector3.zero end
@@ -879,7 +2219,7 @@ end
 
 local function morir(jugador, d, pies, dejaEco)
 	d.muertes += 1
-	d.olas, d.enOla = 0, false
+	d.olas, d.enOla, d.aguanta = 0, false, 0
 	if dejaEco then crearEco(jugador, d, pies) end
 	colocar(jugador)
 	avisar(jugador)
@@ -888,14 +2228,15 @@ end
 ---------------------------------------------------------------- Avance
 local function avanzar(jugador, d)
 	d.etapa += 1
-	d.llaves, d.olas = {}, 0
+	d.llaves, d.olas, d.aguanta = {}, 0, 0
+	motor.quitarReflejo(d)
 	borrarEcos(d)
 	local mundo, info = mundoDe(d.etapa)
 	d.avance["m" .. mundo] = d.etapa
 	local mensaje = "¡Punto de control!"
 	if d.etapa == info.fin then
 		d.victorias += 1
-		mensaje = if mundo == 1 then "¡Venciste al Guardián!" else "¡Apagaste al Dron!"
+		mensaje = "¡Terminaste el Mundo " .. mundo .. "!"
 		d.abierto = math.max(d.abierto, math.min(mundo + 1, #Config.Mundos))
 		if d.inicio then
 			local t = reloj - d.inicio
@@ -916,7 +2257,7 @@ local function irAMundo(jugador, d, mundo, repetir)
 	if repetir or etapa >= info.fin then etapa = info.inicio end
 	d.etapa = etapa
 	d.avance["m" .. mundo] = etapa
-	d.llaves, d.olas = {}, 0
+	d.llaves, d.olas, d.aguanta = {}, 0, 0
 	d.inicio = if etapa == info.inicio then reloj else nil
 	borrarEcos(d)
 	colocar(jugador)
@@ -933,7 +2274,8 @@ local function revisarMundo2(jugador, d, raiz, pies)
 	end
 	if math.abs(c.X) < 9 then
 		for _, r in m2.rojos do
-			if r.activo and c.Z > r.z0 - 0.4 and c.Z < r.z1 + 0.4 then
+			-- Si ya venciste al Dron, sus descargas no te dañan
+			if r.activo and not (r.jefe and d.olas >= Config.OlasDron) and c.Z > r.z0 - 0.4 and c.Z < r.z1 + 0.4 then
 				if (r.lado == "s" and abajo < m2.y + 0.4) or (r.lado == "t" and arriba > m2.y + m2.H - 0.4) then
 					morir(jugador, d, pies, false)
 					return
@@ -959,7 +2301,7 @@ local function revisarMundo2(jugador, d, raiz, pies)
 	return c
 end
 
-local function revisarJugador(jugador, d)
+local function revisarJugador(jugador, d, dt)
 	local raiz, pies = cuerpo(jugador)
 	if not raiz then return end
 	if d.espera then
@@ -983,13 +2325,16 @@ local function revisarJugador(jugador, d)
 		centro = revisarMundo2(jugador, d, raiz, pies)
 		if not centro then return end
 		x = centro.X
+	elseif mapa.mundos[mundo] then
+		if motor.revisar(jugador, d, mundo, raiz, pies, reloj, dt) then return end
+		if mapa.mundos[mundo].copiaX and x > 200 then x -= mapa.mundos[mundo].copiaX end
 	end
-	if d.etapa == Config.Mundos[1].fin and pies.Z > mapa.portalZ and math.abs(x) < 7 then
-		irAMundo(jugador, d, 2)
+	if d.etapa == info.fin and mundo < #Config.Mundos and pies.Z > mapa.portales[mundo] and math.abs(x) < 7 then
+		irAMundo(jugador, d, mundo + 1)
 		return
 	end
 	local sig = if d.etapa < info.fin then mapa.bases[d.etapa + 1] else nil
-	if (d.etapa == NIVEL_LLAVES and contarLlaves(d) < #m2.llaves) or (d.etapa == NIVEL_DRON and d.olas < Config.OlasDron) then sig = nil end
+	if not puertaAbierta(d) then sig = nil end
 	if sig and pies.Z > sig.z0 and pies.Z < sig.z1 and math.abs(x) < 11 and pies.Y > sig.y - 1 and pies.Y < sig.y + 9 then
 		avanzar(jugador, d)
 		return
@@ -1027,11 +2372,16 @@ local function revisarJugador(jugador, d)
 		if not d.reliquias[i] and r.mundo == mundo and (centro - r.posicion).Magnitude < 4.5 then
 			d.reliquias[i] = true
 			local n, total = contarReliquias(d, mundo)
-			local premio = if mundo == 1 then "¡Tus ecos ahora son de ORO!" else "¡Ganaste una estela de neón!"
+			local premio = if mundo == 1 then "¡Tus ecos ahora son de ORO!" elseif mundo == 2 then "¡Ganaste una estela de neón!" else "¡Todas las reliquias del Mundo " .. mundo .. "!"
 			avisar(jugador, if n == total then premio else "Reliquia " .. n .. " de " .. total)
 		end
 	end
 end
+
+motor = require(script.Parent:WaitForChild("Motor")).nuevo({
+	Config = Config, mapa = mapa, datos = datos, cuerpo = cuerpo, encima = encima,
+	morir = morir, avisar = avisar, contarLlaves = contarLlaves, reloj = function() return reloj end,
+})
 
 ---------------------------------------------------------------- Mecanismos
 local function moverMecanismos()
@@ -1200,7 +2550,7 @@ end
 ---------------------------------------------------------------- Jugadores
 local function alEntrar(jugador)
 	if datos[jugador] then return end
-	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, tiempos = {}, avance = {}, abierto = 1, llaves = {}, olas = 0, cargado = false, ultimaAccion = 0 }
+	local d = { etapa = 1, ecos = {}, muertes = 0, victorias = 0, reliquias = {}, tiempos = {}, avance = {}, abierto = 1, llaves = {}, olas = 0, escala = 1, cargado = false, ultimaAccion = 0 }
 	datos[jugador] = d
 	local marcas = Instance.new("Folder")
 	marcas.Name = "leaderstats"
@@ -1224,14 +2574,20 @@ local function alEntrar(jugador)
 		d.tiempos = guardado.tiempos or {}
 		d.avance = guardado.avance or {}
 		d.abierto = guardado.abierto or 1
+		for i, m in Config.Mundos do
+			if (d.avance["m" .. i] or 0) >= m.fin then d.abierto = math.max(d.abierto, math.min(i + 1, #Config.Mundos)) end
+		end
 		d.reliquias = guardado.reliquias or {}
 	end
+	-- Solo funciona dentro de Studio, por si se te olvida apagarlo
+	if Config.ProbarTodo and RunService:IsStudio() then d.abierto = #Config.Mundos end
 	local _, info = mundoDe(d.etapa)
 	if d.etapa == info.inicio then d.inicio = reloj end
 
 	local function alAparecer(personaje)
 		personaje:WaitForChild("HumanoidRootPart")
 		local humanoide = personaje:WaitForChild("Humanoid")
+		d.escala, d.cadera = 1, nil
 		humanoide.Died:Connect(function()
 			d.muertes += 1
 			local raiz = personaje:FindFirstChild("HumanoidRootPart")
@@ -1250,6 +2606,7 @@ local function alSalir(jugador)
 	local d = datos[jugador]
 	if not d then return end
 	guardar(jugador)
+	motor.quitarReflejo(d)
 	borrarEcos(d)
 	datos[jugador] = nil
 end
@@ -1273,10 +2630,11 @@ accionRemota.OnServerEvent:Connect(function(jugador, accion)
 		avisar(jugador)
 	elseif accion == "repetir" and d.etapa == info.fin then
 		irAMundo(jugador, d, mundo, true)
-	elseif accion == "mundo1" and mundo ~= 1 then
-		irAMundo(jugador, d, 1)
-	elseif accion == "mundo2" and mundo ~= 2 then
-		irAMundo(jugador, d, 2)
+	elseif type(accion) == "string" and accion:match("^mundo%d$") then
+		local otro = tonumber(accion:sub(6))
+		if otro ~= mundo then irAMundo(jugador, d, otro) end
+	else
+		motor.accion(jugador, d, mundo, accion)
 	end
 end)
 
@@ -1286,8 +2644,11 @@ RunService.Heartbeat:Connect(function(dt)
 	moverMecanismos()
 	moverJefe(dt)
 	moverCiudad(dt)
+	local ocupados = {}
+	for _, d in datos do ocupados[mundoDe(d.etapa)] = true end
+	motor.mover(reloj, dt, ocupados)
 	for jugador, d in datos do
-		revisarJugador(jugador, d)
+		revisarJugador(jugador, d, dt)
 	end
 end)
 
@@ -1318,18 +2679,18 @@ end)
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="9">
+  <Item class="StarterPlayer" referent="20">
     <Properties>
       <string name="Name">StarterPlayer</string>
       <float name="CharacterJumpHeight">7.2</float>
       <bool name="CharacterUseJumpPower">false</bool>
       <float name="CharacterWalkSpeed">16</float>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="10">
+    <Item class="StarterPlayerScripts" referent="21">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="11">
+      <Item class="LocalScript" referent="22">
         <Properties>
           <string name="Name">Interfaz</string>
           <string name="Source"><![CDATA[-- Pantalla del jugador: nivel, pista, ecos y botones (también sirve en celular).
@@ -1343,6 +2704,8 @@ local Lighting = game:GetService("Lighting")
 local jugador = Players.LocalPlayer
 local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Espejo = require(ReplicatedStorage:WaitForChild("Espejo"))
+local Linterna = require(ReplicatedStorage:WaitForChild("Linterna"))
+local Iman = require(ReplicatedStorage:WaitForChild("Iman"))
 local estado = ReplicatedStorage:WaitForChild("Estado")
 local accion = ReplicatedStorage:WaitForChild("Accion")
 
@@ -1437,17 +2800,240 @@ RunService:BindToRenderStep("GiroCamara", Enum.RenderPriority.Camera.Value + 1, 
 	workspace.CurrentCamera.CFrame *= CFrame.Angles(0, 0, giro)
 end)
 
+---------------------------------------------------------------- Poderes de los mundos 3 al 8
+local function cuerpo()
+	local personaje = jugador.Character
+	local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart")
+	local humanoide = personaje and personaje:FindFirstChildOfClass("Humanoid")
+	if raiz and humanoide and humanoide.Health > 0 then return raiz, humanoide end
+	return nil
+end
+local function mundoCarpeta(n)
+	local todo = workspace:FindFirstChild("Mundo1")
+	return todo and todo:FindFirstChild("Mundo" .. n)
+end
+-- Piezas del mundo actual con cierto nombre
+local function piezas(n, ...)
+	local lista, carpeta = {}, mundoCarpeta(n)
+	for _, p in if carpeta then carpeta:GetChildren() else {} do
+		if table.find({ ... }, p.Name) then table.insert(lista, p) end
+	end
+	return lista
+end
+local function avisoLocal(mensaje)
+	aviso.Text = mensaje
+	aviso.TextTransparency = 0
+	aviso.TextStrokeTransparency = 0.3
+	TweenService:Create(aviso, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.6), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+end
+
+-- Mundo 4: viajar en el tiempo
+local ultimoViaje = 0
+local function viajar()
+	local raiz = cuerpo()
+	if not raiz or os.clock() - ultimoViaje < 0.25 then return end
+	local salto = Vector3.new(if raiz.Position.X > 200 then -400 else 400, 0, 0)
+	-- No se puede aparecer dentro de una pared
+	local filtro = OverlapParams.new()
+	filtro.FilterDescendantsInstances = { jugador.Character }
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(raiz.Position + salto), Vector3.new(1.6, 3, 1.6), filtro) do
+		if p.CanCollide and p.Anchored then
+			avisoLocal("En la otra época hay algo aquí")
+			return
+		end
+	end
+	ultimoViaje = os.clock()
+	local velocidad = raiz.AssemblyLinearVelocity
+	raiz.CFrame += salto
+	raiz.AssemblyLinearVelocity = velocidad
+	workspace.CurrentCamera.CFrame += salto
+end
+
+-- Mundo 5: impulso, uno por salto
+local impulso, dirImpulso, tieneImpulso = 0, Vector3.zero, true
+local function impulsar()
+	local raiz, humanoide = cuerpo()
+	if not raiz or not tieneImpulso then return end
+	local d = humanoide.MoveDirection
+	if d.Magnitude < 0.1 then d = raiz.CFrame.LookVector end
+	dirImpulso = Vector3.new(d.X, 0, d.Z).Unit
+	impulso, tieneImpulso = 0.25, false
+end
+
+-- Mundo 6: linterna
+local encendida, hojas, memoria, foco = true, {}, {}, nil
+local function linterna()
+	encendida = not encendida
+end
+
+-- Mundo 7: imanes
+local imanes, objetivo, ultimoIman, soltado, jalando, lanza, dirLanza = {}, nil, nil, 0, 0, 0, Vector3.zero
+local function iman()
+	local raiz = cuerpo()
+	if not raiz or objetivo then return end
+	local p = Iman.elegir(imanes, raiz.Position, workspace.CurrentCamera.CFrame.LookVector, if os.clock() - soltado < 1.2 then ultimoIman else nil)
+	if p then
+		objetivo, ultimoIman, jalando, lanza = p, p, 0, 0
+	else
+		avisoLocal("No hay un imán cerca")
+	end
+end
+
+RunService.Heartbeat:Connect(function(dt)
+	local raiz, humanoide = cuerpo()
+	local n = actual and actual.mundo
+	if not raiz or not n then return end
+	local pos = raiz.Position
+	if n == 3 and actual.viento then
+		for _, v in piezas(3, "Viento") do
+			local c, t = v.Position, v.Size / 2
+			-- El aire empuja hasta 2 studs antes de la punta visible
+			if math.abs(pos.X - c.X) < t.X and math.abs(pos.Z - c.Z) < t.Z + 1 and pos.Y - 1.2 < c.Y + t.Y - 2 and pos.Y > c.Y - t.Y - 2 then
+				local a = raiz.AssemblyLinearVelocity
+				raiz.AssemblyLinearVelocity = Vector3.new(a.X, 30, a.Z)
+			end
+		end
+	elseif n == 5 then
+		if humanoide.FloorMaterial ~= Enum.Material.Air then tieneImpulso = true end
+		if impulso > 0 then
+			impulso -= dt
+			raiz.AssemblyLinearVelocity = dirImpulso * 70
+		end
+		for _, b in piezas(5, "Bocina") do
+			local c = b.Position
+			local pies = pos.Y - humanoide.HipHeight - raiz.Size.Y / 2
+			if math.abs(pos.X - c.X) < 3.5 and math.abs(pos.Z - c.Z) < 3.5 and math.abs(pies - c.Y) < 1 and raiz.AssemblyLinearVelocity.Y < 20 then
+				local a = raiz.AssemblyLinearVelocity
+				humanoide:ChangeState(Enum.HumanoidStateType.Freefall)
+				raiz.AssemblyLinearVelocity = Vector3.new(a.X, 95, a.Z)
+			end
+		end
+	elseif n == 6 then
+		local mira = workspace.CurrentCamera.CFrame.LookVector
+		Linterna.actualizar(memoria, hojas, pos, mira, encendida, os.clock())
+		if not foco then
+			foco = Instance.new("Part")
+			foco.Name = "Linterna"
+			foco.Size = Vector3.new(0.2, 0.2, 0.2)
+			foco.Anchored, foco.CanCollide, foco.CanQuery, foco.Transparency = true, false, false, 1
+			local luz = Instance.new("SpotLight")
+			luz.Face, luz.Angle, luz.Range, luz.Brightness = Enum.NormalId.Front, 80, 60, 5
+			luz.Parent = foco
+			foco.Parent = workspace
+		end
+		foco.CFrame = CFrame.lookAt(pos, pos + mira)
+		foco.SpotLight.Enabled = encendida
+	elseif n == 7 then
+		if lanza > 0 then
+			lanza -= dt
+			raiz.AssemblyLinearVelocity = dirLanza * Iman.Lanza + Vector3.new(0, Iman.Sube, 0)
+		elseif objetivo then
+			local d = objetivo.Position - pos
+			jalando += dt
+			if d.Magnitude < Iman.Llegada or jalando > 1.2 then
+				objetivo, soltado, lanza = nil, os.clock(), Iman.TiempoLanza
+				local m = workspace.CurrentCamera.CFrame.LookVector
+				dirLanza = Vector3.new(m.X, 0, m.Z).Unit
+			else
+				humanoide:ChangeState(Enum.HumanoidStateType.Freefall)
+				raiz.AssemblyLinearVelocity = d.Unit * Iman.Velocidad
+			end
+		end
+	end
+end)
+
+-- Mundo 6: si volteas a ver a la Sombra con la linterna, se detiene
+task.spawn(function()
+	while true do
+		task.wait(0.3)
+		local raiz = cuerpo()
+		if raiz and actual and actual.mundo == 6 and encendida then
+			for _, p in piezas(6, "Sombra") do
+				if p.Size.Y > 20 and p.Transparency < 0.5 and Linterna.alumbra(raiz.Position, workspace.CurrentCamera.CFrame.LookVector, p.Position) then
+					accion:FireServer("alumbrar")
+				end
+			end
+		end
+	end
+end)
+
+-- Mundo 5: el ritmo de la Disco (notas hechas con un sonido incluido en Roblox)
+task.spawn(function()
+	local nota = Instance.new("Sound")
+	nota.SoundId = "rbxasset://sounds/electronicpingshort.wav"
+	nota.Volume = 0.35
+	nota.Parent = gui
+	local melodia, i = { 1, 1.5, 1.25, 1.5, 0.9, 1.35, 1.12, 1.35 }, 0
+	while true do
+		task.wait(Config.Pulso)
+		if actual and actual.mundo == 5 then
+			i = i % #melodia + 1
+			nota.PlaybackSpeed = melodia[i]
+			nota:Play()
+		end
+	end
+end)
+
+local PODERES = {
+	{ "Congelarme (Q)", function() accion:FireServer("congelar") end },
+	{ "Invertir (Q)", voltear },
+	{ "Cambiar tamaño (Q)", function() accion:FireServer("tamano") end },
+	{ "Viajar (Q)", viajar },
+	{ "Impulso (Q)", impulsar },
+	{ "Linterna (Q)", linterna },
+	{ "Imán (Q)", iman },
+	{ "Cambiar lugar (Q)", function() accion:FireServer("cambio") end },
+}
+local function usarPoder()
+	if actual then PODERES[actual.mundo][2]() end
+end
+
 ---------------------------------------------------------------- Botones
-local congelar = boton("Congelarme (Q)", 0, Color3.fromRGB(60, 140, 210), "congelar")
+local poder = boton("Poder (Q)", 0, Color3.fromRGB(60, 140, 210), usarPoder)
 local borrar = boton("Borrar ecos (R)", 1, Color3.fromRGB(130, 80, 160), "borrar")
-local invertir = boton("Invertir (Q)", 0, Color3.fromRGB(220, 60, 170), voltear)
-invertir.Visible = false
 local repetir = boton("Jugar otra vez", 2, Color3.fromRGB(60, 170, 100), "repetir")
 repetir.Visible = false
-local cambiar = boton("Mundo 2", 3, Color3.fromRGB(70, 80, 120), function()
-	if actual then accion:FireServer(if actual.mundo == 1 then "mundo2" else "mundo1") end
-end)
-cambiar.Visible = false
+
+-- Menú de mundos
+local menu = Instance.new("Frame")
+menu.AnchorPoint = Vector2.new(0.5, 0.5)
+menu.Position = UDim2.fromScale(0.5, 0.5)
+menu.Size = UDim2.fromScale(0.5, 0.6)
+menu.BackgroundColor3 = Color3.fromRGB(25, 22, 40)
+menu.BackgroundTransparency = 0.1
+menu.Visible = false
+menu.Parent = gui
+local esquinaMenu = Instance.new("UICorner")
+esquinaMenu.CornerRadius = UDim.new(0, 16)
+esquinaMenu.Parent = menu
+local rejilla = Instance.new("UIGridLayout")
+rejilla.CellSize = UDim2.fromScale(0.46, 0.21)
+rejilla.CellPadding = UDim2.fromScale(0.03, 0.03)
+rejilla.HorizontalAlignment = Enum.HorizontalAlignment.Center
+rejilla.VerticalAlignment = Enum.VerticalAlignment.Center
+rejilla.SortOrder = Enum.SortOrder.LayoutOrder
+rejilla.Parent = menu
+local botonesMundo = {}
+for i, m in Config.Mundos do
+	local b = Instance.new("TextButton")
+	b.LayoutOrder = i
+	b.Font = Enum.Font.FredokaOne
+	b.TextScaled = true
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.Text = i .. ". " .. m.nombre
+	b.Parent = menu
+	local e = Instance.new("UICorner")
+	e.CornerRadius = UDim.new(0, 10)
+	e.Parent = b
+	b.Activated:Connect(function()
+		if actual and i <= actual.abierto then
+			accion:FireServer("mundo" .. i)
+			menu.Visible = false
+		end
+	end)
+	botonesMundo[i] = b
+end
+boton("Mundos", 3, Color3.fromRGB(70, 80, 120), function() menu.Visible = not menu.Visible end)
 
 local function tecla(nombre, codigo, hacer)
 	ContextActionService:BindAction(nombre, function(_, fase)
@@ -1455,14 +3041,18 @@ local function tecla(nombre, codigo, hacer)
 		return Enum.ContextActionResult.Pass
 	end, false, codigo)
 end
-tecla("principal", Enum.KeyCode.Q, function()
-	if actual and actual.mundo == 2 then voltear() else accion:FireServer("congelar") end
-end)
+tecla("principal", Enum.KeyCode.Q, usarPoder)
 tecla("borrar", Enum.KeyCode.R, function() accion:FireServer("borrar") end)
 
 local AMBIENTES = {
 	{ ClockTime = 18.2, FogColor = Color3.fromRGB(56, 31, 77), Ambient = Color3.fromRGB(89, 71, 115), OutdoorAmbient = Color3.fromRGB(102, 82, 128) },
 	{ ClockTime = 0, FogColor = Color3.fromRGB(14, 12, 40), Ambient = Color3.fromRGB(95, 95, 150), OutdoorAmbient = Color3.fromRGB(85, 85, 140) },
+	{ ClockTime = 13, FogColor = Color3.fromRGB(255, 225, 190), Ambient = Color3.fromRGB(150, 135, 120), OutdoorAmbient = Color3.fromRGB(150, 140, 125) },
+	{ ClockTime = 6.2, FogColor = Color3.fromRGB(40, 70, 80), Ambient = Color3.fromRGB(100, 120, 125), OutdoorAmbient = Color3.fromRGB(95, 115, 120) },
+	{ ClockTime = 0, FogColor = Color3.fromRGB(40, 5, 50), Ambient = Color3.fromRGB(120, 80, 140), OutdoorAmbient = Color3.fromRGB(105, 70, 125) },
+	{ ClockTime = 0, FogColor = Color3.fromRGB(6, 9, 14), Ambient = Color3.fromRGB(45, 50, 65), OutdoorAmbient = Color3.fromRGB(35, 42, 55), FogEnd = 260 },
+	{ ClockTime = 17.6, FogColor = Color3.fromRGB(80, 50, 30), Ambient = Color3.fromRGB(120, 105, 95), OutdoorAmbient = Color3.fromRGB(125, 105, 90) },
+	{ ClockTime = 12, FogColor = Color3.fromRGB(200, 200, 210), Ambient = Color3.fromRGB(130, 130, 140), OutdoorAmbient = Color3.fromRGB(135, 135, 145) },
 }
 
 -- Estela de neón: premio por las reliquias del Mundo 2
@@ -1490,33 +3080,50 @@ estado.OnClientEvent:Connect(function(e)
 	local numero = e.etapa - info.inicio + 1
 	local nivel = Config.Niveles[e.etapa]
 	if cambioMundo then
+		Lighting.FogEnd = 700
 		for propiedad, valor in AMBIENTES[e.mundo] do Lighting[propiedad] = valor end
+		-- Reinicia los poderes al llegar a otro mundo
+		objetivo, lanza, impulso, encendida = nil, 0, 0, true
+		if foco then
+			foco:Destroy()
+			foco = nil
+		end
+		hojas = piezas(6, "Solar", "Nocturna", "Falsa")
+		imanes = piezas(7, "Iman")
 	end
 	titulo.Text = (if numero <= 12 then numero .. ". " else "") .. nivel[1]
 	pista.Text = nivel[2]
 	local extra = ""
 	if e.mundo == 1 then
 		extra = string.format("Ecos %d/%d   |   ", e.ecos, Config.MaxEcos)
-	elseif numero == 13 then
-		extra = string.format("Descargas %d/%d   |   ", e.olas, Config.OlasDron)
+	elseif e.resistencia > 0 then
+		extra = string.format("Aguanta %d/%d   |   ", e.olas, e.resistencia)
 	end
 	datos.Text = extra .. string.format("Muertes %d   |   Reliquias %d/3", e.muertes, e.reliquias)
 	if e.mejorTiempo then
 		datos.Text ..= string.format("   |   Récord %d:%02d", e.mejorTiempo // 60, e.mejorTiempo % 60)
 	end
 	repetir.Visible = e.etapa == info.fin
-	congelar.Visible, borrar.Visible, invertir.Visible = e.mundo == 1, e.mundo == 1, e.mundo == 2
-	cambiar.Visible = e.abierto >= 2
-	cambiar.Text = if e.mundo == 1 then "Ir al Mundo 2" else "Ir al Mundo 1"
+	borrar.Visible = e.mundo == 1
+	poder.Text = PODERES[e.mundo][1]
+	for i, b in botonesMundo do
+		local libre = i <= e.abierto
+		b.Text = if libre then i .. ". " .. Config.Mundos[i].nombre else "Bloqueado"
+		b.BackgroundColor3 = if i == e.mundo then Color3.fromRGB(60, 170, 100) elseif libre then Color3.fromRGB(70, 90, 160) else Color3.fromRGB(60, 60, 70)
+	end
 	if e.estela then task.spawn(ponerEstela, jugador.Character) end
 	-- Ilumina los puntos de control que ya pasaste
 	local mundo = workspace:FindFirstChild("Mundo1")
 	-- Puertas y llaves propias: solo cambian en tu pantalla
-	local ciudad = mundo and mundo:FindFirstChild("Mundo2")
+	local ciudad = if e.mundo > 1 then mundoCarpeta(e.mundo) else nil
 	for _, p in if ciudad then ciudad:GetChildren() else {} do
-		if e.puertas[p.Name] ~= nil then
-			p.CanCollide = not e.puertas[p.Name]
-			p.Transparency = if e.puertas[p.Name] then 0.9 else 0.2
+		if p.Name:match("^Puerta") and p.Name ~= "PuertaReflejo" then
+			local abierta = e.puertas[p.Name] == true
+			p.CanCollide = not abierta
+			p.Transparency = if abierta then 0.9 else 0.2
+		elseif p.Name:match("^LlaveG") then
+			local etapa, n = p.Name:match("^LlaveG(%d+)_(%d+)$")
+			p.Transparency = if tonumber(etapa) == e.etapa and e.llaves[tonumber(n)] then 1 else 0
 		elseif p.Name:match("^Llave%d$") then
 			p.Transparency = if e.llaves[tonumber(p.Name:sub(6))] then 1 else 0
 		elseif p.Name:match("^Luz%d+$") then
@@ -1541,7 +3148,7 @@ end)
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="12">
+  <Item class="Workspace" referent="23">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="NeedsPivotMigration">false</bool>

@@ -1,17 +1,26 @@
 -- Aquí puedes cambiar el juego fácilmente.
 return {
+	ProbarTodo = true, -- true = todos los mundos abiertos en Studio, para probar
 	MaxEcos = 3, -- cuántas estatuas puede tener cada jugador
 	TamanoEco = Vector3.new(4.5, 5, 4.5),
 	VelocidadGuardian = 13.5, -- el jugador corre a 16
 	EsperaGuardian = 2, -- segundos de ventaja
 	FrenoPorEco = 2, -- segundos que cada estatua frena al Guardián
 
+	Aguante = 30, -- segundos que hay que sobrevivir en los jefes de arena
+	Pulso = 0.6, -- segundos entre golpes de la música del Mundo 5
 	OlasDron = 10, -- descargas que hay que aguantar contra el Dron
 
 	-- Qué puntos de control pertenecen a cada mundo
 	Mundos = {
 		{ nombre = "Templo de los Ecos", inicio = 1, fin = 14 },
 		{ nombre = "Ciudad al Revés", inicio = 15, fin = 28 },
+		{ nombre = "Casa Gigante", inicio = 29, fin = 42 },
+		{ nombre = "Laboratorio del Tiempo", inicio = 43, fin = 56 },
+		{ nombre = "Disco Infinita", inicio = 57, fin = 70 },
+		{ nombre = "Bosque de Sombras", inicio = 71, fin = 84 },
+		{ nombre = "Fábrica de Imanes", inicio = 85, fin = 98 },
+		{ nombre = "El Espejo", inicio = 99, fin = 112 },
 	},
 
 	Niveles = {
@@ -43,6 +52,96 @@ return {
 		{ "Losas del cielo", "Una voltereta por salto. No te detengas." },
 		{ "El examen", "Todo lo que aprendiste, seguido." },
 		{ "EL DRON", "Avisa en amarillo antes de quemar. ¡Voltea y aguanta!" },
-		{ "¡Mundo 2 completado!", "Próximo mundo: la Casa Gigante." },
+		{ "¡Mundo 2 completado!", "Entra al portal para ir a: Casa Gigante." },
+		-- Mundo 3
+		{ "Encógete", "Presiona Q para hacerte chiquito y cabe por el hueco." },
+		{ "Pasos de gigante", "Solo un gigante salta tan lejos." },
+		{ "El escalón", "Pasa chiquito, crece y sube." },
+		{ "Galletas", "Se rompen con el peso de un gigante." },
+		{ "El ventilador", "El aire solo levanta a los chiquitos." },
+		{ "Muro de bloques", "Un gigante los tira con solo acercarse." },
+		{ "Aspiradoras", "Esquívalas o sáltalas." },
+		{ "El zapato", "Pasa cuando esté arriba." },
+		{ "La cocina", "Cambia de tamaño a tiempo." },
+		{ "Tres llaves", "Una abajo, una arriba y una vigilada." },
+		{ "Torre de libros", "Sube, encógete, sube." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "EL GATO", "¡Corre y cambia de tamaño sin parar!" },
+		{ "¡Mundo 3 completado!", "Entra al portal para ir a: Laboratorio del Tiempo." },
+		-- Mundo 4
+		{ "Dos épocas", "Presiona Q para viajar entre pasado y futuro." },
+		{ "Muros del ayer", "Si hay un muro, prueba en otra época." },
+		{ "Puente partido", "Cada época tiene la mitad del puente." },
+		{ "Cambio en el aire", "Salta y viaja antes de caer." },
+		{ "Láseres viejos", "En el pasado hay láseres; en el futuro, muros." },
+		{ "Corriente alterna", "El piso quema por turnos en cada época." },
+		{ "Escalera temporal", "Sube cambiando de época en cada salto." },
+		{ "Engranajes", "Salta los brazos o viaja." },
+		{ "Pasillo de paradojas", "Muchos muros, poco tiempo." },
+		{ "Tres llaves", "Hay llaves en las dos épocas." },
+		{ "Contra el reloj", "Fíjate bien: a veces no hay que viajar." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "EL RELOJ", "Aguanta 30 segundos. En cada época gira al revés." },
+		{ "¡Mundo 4 completado!", "Entra al portal para ir a: Disco Infinita." },
+		-- Mundo 5
+		{ "Siente el ritmo", "Las losas aparecen con la música." },
+		{ "Impulso", "Salta y presiona Q en el aire." },
+		{ "Bocinas", "Súbete a la bocina para rebotar." },
+		{ "Ecualizador", "Sigue la ola sin alcanzarla." },
+		{ "Izquierda, derecha", "Cámbiate de lado con el ritmo." },
+		{ "Discos giratorios", "Salta los brazos." },
+		{ "Losas lejanas", "Salto más impulso." },
+		{ "Luces láser", "Cruza cuando se apaguen." },
+		{ "Rebote e impulso", "Rebota y usa el impulso arriba." },
+		{ "Tres llaves", "Una está muy arriba." },
+		{ "Solo de batería", "No pierdas el ritmo." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "EL DJ", "Aguanta 30 segundos. Lo amarillo se va a quemar." },
+		{ "¡Mundo 5 completado!", "Entra al portal para ir a: Bosque de Sombras." },
+		-- Mundo 6
+		{ "Enciende el camino", "Alumbra las hojas amarillas para que existan." },
+		{ "Camino falso", "Las rojas mienten." },
+		{ "Apaga la luz", "Las hojas moradas solo existen a oscuras (Q)." },
+		{ "Prende y apaga", "Amarilla con luz, morada sin luz." },
+		{ "Espectros", "Pasa por el lado contrario." },
+		{ "Troncos", "Con cuidado: es angosto." },
+		{ "Hongos", "Sube sin dejar de alumbrar." },
+		{ "Raíces", "Despiertan en orden." },
+		{ "Zigzag de sombras", "Mira bien el color." },
+		{ "Tres llaves", "Dos están fuera del camino." },
+		{ "Noche cerrada", "Luz, sombra y espectros." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "LA SOMBRA", "¡Corre! Si volteas y la alumbras, se detiene un momento." },
+		{ "¡Mundo 6 completado!", "Entra al portal para ir a: Fábrica de Imanes." },
+		-- Mundo 7
+		{ "Tu primer imán", "Presiona Q cerca de un imán azul." },
+		{ "De imán en imán", "Encadena dos sin tocar el piso." },
+		{ "Prensas", "Cruza cuando suban." },
+		{ "Hacia arriba", "Los imanes también te suben." },
+		{ "Banda contraria", "La banda te regresa. No te frenes." },
+		{ "Imanes con falla", "Se apagan. Espera a que brillen." },
+		{ "Sierras", "Pasa por el lado contrario." },
+		{ "Zigzag aéreo", "Cuatro imanes seguidos." },
+		{ "Línea de montaje", "Prensas y sierras sobre bandas." },
+		{ "Tres llaves", "Una está en el aire." },
+		{ "Vuelo largo", "Descansa poco." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "METAL FUNDIDO", "¡Sube con los imanes antes de que te alcance!" },
+		{ "¡Mundo 7 completado!", "Entra al portal para ir a: El Espejo." },
+		-- Mundo 8
+		{ "No te detengas", "Tu reflejo repite tus pasos 3 segundos después. No lo toques." },
+		{ "Ayúdate a ti mismo", "Pisa el botón y espera junto a la puerta: tu reflejo la abrirá." },
+		{ "Ida y vuelta", "No regreses por el mismo camino." },
+		{ "Blanco y negro", "Sin prisa, pero sin pausa." },
+		{ "El pozo", "Baja por la llave y presiona Q para cambiar de lugar con tu reflejo." },
+		{ "Doble puerta", "Confía en tu reflejo." },
+		{ "Marea", "Avanza con la ola." },
+		{ "La cuerda floja", "Angosto y sin descanso." },
+		{ "Péndulos", "Salta los brazos." },
+		{ "Tres llaves", "Planea tu ruta." },
+		{ "Escalera al cielo", "No mires atrás." },
+		{ "El examen", "Todo lo aprendido, seguido." },
+		{ "TU REFLEJO", "Aguanta 30 segundos contra ti mismo." },
+		{ "¡Mundo 8 completado!", "¡Terminaste los 8 mundos! Eres leyenda." },
 	},
 }

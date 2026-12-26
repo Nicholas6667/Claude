@@ -18,12 +18,25 @@ luau.compile(fs.readFile("src/client/Interfaz.client.luau"))
 local Config = cargarModulo("src/shared/Config.luau")
 local Espejo = cargarModulo("src/shared/Espejo.luau")
 local real = cargarModulo("src/server/Constructor.luau").construir(Config)
-cargarModulo("src/server/Mundo2.luau").construir(Config, Espejo, real, real.finZ + 120)
+local Linterna = cargarModulo("src/shared/Linterna.luau")
+local Iman = cargarModulo("src/shared/Iman.luau")
+do
+	local z = cargarModulo("src/server/Mundo2.luau").construir(Config, Espejo, real, real.finZ + 120)
+	for n = 3, 8 do
+		z = cargarModulo("src/server/mundos/Mundo" .. n .. ".luau")(cargarModulo("src/server/Kit.luau"), Config, real, z + 120)
+	end
+	for i, m in Config.Mundos do
+		local n = 0
+		for _, x in real.reliquias do if x.mundo == i then n += 1 end end
+		assert(n == 3, "reliquias mundo " .. i .. ": " .. n)
+	end
+end
 assert(#real.bases == #Config.Niveles, "faltan bases")
 print("Mapa real:", #real.carpeta:GetDescendants(), "piezas;", #real.bases, "bases")
 
 -- Instancias simuladas
 local partes = {}
+local cercanas, centroZ = nil, 0 -- piezas cerca del robot
 local function senal()
 	local fs_ = {}
 	return { Connect = function(_, f) table.insert(fs_, f) end, Fire = function(_, ...) for _, f in fs_ do f(...) end end }
@@ -39,9 +52,9 @@ local function nueva(clase)
 			if k == "Name" then remotos[v] = p end
 		end,
 	})
-	p.Destroy = function() partes[o] = nil end
+	p.Destroy = function() partes[o] = nil; cercanas = nil end
 	if clase == "RemoteEvent" then p.OnServerEvent = senal(); p.FireClient = function(_, _, e) p.ultimo = e end end
-	if clase == "Part" then partes[o] = true end
+	if clase == "Part" then partes[o] = true; cercanas = nil end
 	return o
 end
 
@@ -54,7 +67,7 @@ local original = constructor.construir
 constructor = { construir = function(c) mapa = original(c); return mapa end }
 local servicios = {
 	Players = { PlayerAdded = entra, PlayerRemoving = sale, GetPlayers = function() return {} end },
-	RunService = { Heartbeat = latido },
+	RunService = { Heartbeat = latido, IsStudio = function() return false end },
 	ReplicatedStorage = { WaitForChild = function(_, n) return n end },
 	DataStoreService = { GetDataStore = function() return {
 		GetAsync = function(_, k) return guardado[k] end,
@@ -64,9 +77,11 @@ local servicios = {
 cargarModulo("src/server/Principal.server.luau", {
 	game = { GetService = function(_, n) return servicios[n] end, BindToClose = function() end },
 	workspace = {}, Instance = { new = nueva }, warn = print,
-	script = { Parent = { WaitForChild = function(_, n) return n end } },
+	script = { Parent = { WaitForChild = function(_, n)
+		return if n == "Mundos" then { WaitForChild = function(_, x) return x end } else n
+	end } },
 	require = function(n)
-		return if n == "Config" then Config elseif n == "Espejo" then Espejo elseif n == "Mundo2" then mundo2 else constructor
+		return if n == "Config" then Config elseif n == "Espejo" then Espejo elseif n == "Mundo2" then mundo2 elseif n == "Constructor" then constructor elseif n == "Kit" or n == "Motor" then cargarModulo("src/server/" .. n .. ".luau", { Instance = { new = nueva }, workspace = {}, warn = print }) else cargarModulo("src/server/mundos/" .. n .. ".luau", { Instance = { new = nueva } })
 	end,
 	-- El guardado automático (90 s) no corre aquí
 	task = { spawn = function(f, ...) task.spawn(f, ...) end, wait = function(t) if t == 90 then coroutine.yield() end end },
@@ -74,15 +89,23 @@ cargarModulo("src/server/Principal.server.luau", {
 
 -- Robot
 local DT, G = 1 / 60, 196.2
-local VSALTO = math.sqrt(2 * G * 7.2)
+local E = 1 -- tamaño del robot
+local antesDePaso -- poderes que actúan en cada paso
 local raiz = { Position = Vector3.new(0, 50, 0), Size = Vector3.new(2, 2, 1) }
 local vy, saltos = 0, 0
-local humanoide = { Health = 100, HipHeight = 2, Died = senal() }
+local raizReal = raiz
+raiz = setmetatable({}, {
+	__index = function(_, k) return if k == "CFrame" then CFrame.new(raizReal.Position) else raizReal[k] end,
+	__newindex = function(_, k, v) if k == "CFrame" then raizReal.Position = v.Position else raizReal[k] = v end end,
+})
+local humanoide = { WalkSpeed = 16, JumpHeight = 7.2, Health = 100, HipHeight = 2, Died = senal() }
+local ultimaMuerte
 local personaje = {
 	WaitForChild = function(_, n) return if n == "Humanoid" then humanoide else raiz end,
 	FindFirstChild = function() return raiz end,
 	FindFirstChildOfClass = function() return humanoide end,
-	PivotTo = function(_, cf) raiz.Position = cf.Position; vy = 0; saltos += 1 end,
+	PivotTo = function(_, cf) ultimaMuerte = raiz.Position; raiz.Position = cf.Position; vy = 0; saltos += 1 end,
+	ScaleTo = function(_, e) E = e; raiz.Size = Vector3.new(2, 2, 1) * e end,
 }
 local jugador = { UserId = 1, Character = personaje, CharacterAdded = senal() }
 
@@ -90,24 +113,33 @@ local R = 0.75
 local function solapa(p, pos, y0, y1)
 	if not p.CanCollide then return false end
 	local c, t = p.Position, p.Size / 2
-	return math.abs(pos.X - c.X) < t.X + R and math.abs(pos.Z - c.Z) < t.Z + R and y1 > c.Y - t.Y and y0 < c.Y + t.Y
+	return math.abs(pos.X - c.X) < t.X + R * E and math.abs(pos.Z - c.Z) < t.Z + R * E and y1 > c.Y - t.Y and y0 < c.Y + t.Y
 end
 local function choca(pos, soloPiso)
-	local y0 = pos.Y - 3
+	local y0 = pos.Y - 3 * E
 	local puertas = remotos.Estado and remotos.Estado.ultimo and remotos.Estado.ultimo.puertas or {}
-	for p in partes do
-		if not puertas[p.Name] and not (soloPiso and p.Name == "Lava") and solapa(p, pos, y0 + 0.01, y0 + 5) then return p end
+	if not cercanas or math.abs(pos.Z - centroZ) > 25 then
+		cercanas, centroZ = {}, pos.Z
+		for p in partes do
+			if math.abs(p.Position.Z - pos.Z) < 45 + p.Size.Z / 2 and p.Name ~= "Guardian" then table.insert(cercanas, p) end
+		end
+	end
+	for _, p in cercanas do
+		if not puertas[p.Name] and not (soloPiso and p.Name == "Lava") and solapa(p, pos, y0 + 0.01, y0 + 5 * E) then return p end
 	end
 end
 local function estado() return remotos.Estado.ultimo end
 local segundos = 0
 local function paso(dx, dz, saltar)
+	local empuje
+	if antesDePaso then empuje = antesDePaso() end
+	if empuje then dx, dz, vy = empuje.X, empuje.Z, empuje.Y end
 	local pos = raiz.Position
 	local abajo = choca(pos - Vector3.new(0, 0.1, 0))
 	if abajo and vy <= 0 then
 		vy = 0
-		if saltar then vy = VSALTO end
-	else
+		if saltar then vy = math.sqrt(2 * G * humanoide.JumpHeight) end
+	elseif not empuje then
 		vy -= G * DT
 	end
 	local bloqueado = false
@@ -120,7 +152,7 @@ local function paso(dx, dz, saltar)
 	local ny = pos + Vector3.new(0, vy * DT, 0)
 	local golpe = choca(ny)
 	if golpe then
-		if vy < 0 then pos = Vector3.new(pos.X, golpe.Position.Y + golpe.Size.Y / 2 + 3, pos.Z) end
+		if vy < 0 then pos = Vector3.new(pos.X, golpe.Position.Y + golpe.Size.Y / 2 + 3 * E, pos.Z) end
 		vy = 0
 	else
 		pos = ny
@@ -141,7 +173,7 @@ local function ir(x, z, salta)
 		local m = math.sqrt(dx * dx + dz * dz)
 		if m < 0.4 then return "llega" end
 		local ux, uz = dx / m, dz / m
-		local v = math.min(16, m / DT)
+		local v = math.min(humanoide.WalkSpeed, m / DT)
 		local orilla = not choca(pos + Vector3.new(ux * 0.4, -0.5, uz * 0.4), true)
 		bloqueado = paso(ux * v, uz * v, salta ~= false and (orilla or bloqueado))
 		if saltos > antes then esperar(0.1); return "muere" end
@@ -151,7 +183,7 @@ end
 local function espera(esperado, x, z, salta)
 	local r = ir(x, z, salta)
 	if r ~= esperado then
-		error(string.format("nivel %d: esperaba %s y fue %s; pos=%s ecos=%d", estado().etapa, esperado, r, tostring(raiz.Position), estado().ecos), 2)
+		error(string.format("nivel %d: esperaba %s y fue %s; pos=%s ecos=%d; última salida en z+%.0f y=%.0f x=%.0f", estado().etapa, esperado, r, tostring(raiz.Position), estado().ecos, ultimaMuerte.Z - mapa.bases[estado().etapa].z1, ultimaMuerte.Y - mapa.bases[estado().etapa].y, ultimaMuerte.X), 2)
 	end
 end
 local function accion(n) esperar(0.5); remotos.Accion.OnServerEvent:Fire(jugador, n); esperar(0.3) end
@@ -173,5 +205,7 @@ return {
 	estado = estado, paso = paso, esperar = esperar, ir = ir, espera = espera, accion = accion,
 	fin = fin, meta = meta, pasado = pasado, voltear = voltear, Espejo = Espejo, choca = choca,
 	saltos = function() return saltos end, segundos = function() return segundos end,
-	Vector3 = Vector3, DT = DT,
+	Vector3 = Vector3, DT = DT, Config = Config, Linterna = Linterna, Iman = Iman, partes = partes, remotos = remotos,
+	escala = function() return E end, vy = function() return vy end, ponerVy = function(v) vy = v end,
+	cadaPaso = function(f) antesDePaso = f end, humanoide = humanoide,
 }

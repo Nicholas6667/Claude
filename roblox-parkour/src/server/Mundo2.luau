@@ -247,6 +247,8 @@ function Mundo2.construir(Config, Espejo, mapa, z)
 	-- 14. Meta
 	base()
 	tramo(24, true, true)
+	for _, p in par("Portal", Vector3.new(12, 14, 1), Vector3.new(0, y + 7, z - 4), CIAN, neon, false) do p.Transparency = 0.3 end
+	mapa.portales[2] = z - 6
 
 	-- Rascacielos de adorno
 	local azar = Random.new(11)

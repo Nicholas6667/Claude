@@ -8,7 +8,7 @@ cambia de idea en cada mundo, no porque repita los mismos saltos.
 - Cada mundo tiene **mecánica y temática propias**; los demás no son variaciones de las estatuas.
 - Primero se hace el mundo 1 completo y se prueba antes de seguir.
 
-## Mundos (del 2 al 8 son propuesta, se pueden cambiar)
+## Mundos (aprobados por el usuario, construidos)
 | # | Mundo | Temática | Mecánica única |
 |---|---|---|---|
 | 1 | Templo de los Ecos | Ruinas sobre lava | Tus muertes son estatuas útiles |
@@ -36,4 +36,4 @@ Tres reliquias escondidas desbloquean las estatuas de oro.
 ## Reglas
 - El servidor decide muertes, estatuas, avance y guardado. Los puntos de control van en orden.
 - Sin ventajas de pago. Sin modelos de la Toolbox.
-- Aún fuera: mundos 2 a 8, tienda, tabla mundial de récords y música.
+- Aún fuera: torre infinita, tienda, tabla mundial de récords y música.
