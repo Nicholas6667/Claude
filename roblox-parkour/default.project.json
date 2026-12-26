@@ -1,0 +1,18 @@
+{
+  "name": "ParkourEco",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": { "$properties": { "StreamingEnabled": false } },
+    "Players": { "$properties": { "RespawnTime": 1 } },
+    "Lighting": { "$properties": { "ClockTime": 18.2, "Brightness": 2, "Ambient": [0.35, 0.28, 0.45], "OutdoorAmbient": [0.4, 0.32, 0.5], "FogColor": [0.22, 0.12, 0.3], "FogStart": 150, "FogEnd": 700 } },
+    "StarterPlayer": {
+      "$properties": { "CharacterUseJumpPower": false, "CharacterJumpHeight": 7.2, "CharacterWalkSpeed": 16 },
+      "StarterPlayerScripts": { "Interfaz": { "$path": "src/client/Interfaz.client.luau" } }
+    },
+    "ReplicatedStorage": { "Config": { "$path": "src/shared/Config.luau" } },
+    "ServerScriptService": {
+      "Constructor": { "$path": "src/server/Constructor.luau" },
+      "Principal": { "$path": "src/server/Principal.server.luau" }
+    }
+  }
+}
